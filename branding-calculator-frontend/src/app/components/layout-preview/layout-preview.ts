@@ -1,4 +1,4 @@
-import { Component, Input, ElementRef, ViewChild } from '@angular/core';
+import { Component, Input, ElementRef, ViewChild, AfterViewChecked } from '@angular/core';
 import { Template, TextField } from '../../models/layout.model';
 import { CommonModule } from '@angular/common';
 import { QrCode } from '../qr-code/qr-code';
@@ -10,7 +10,11 @@ import type { QrCodeEntry } from '../../models/qr-code.model';
   templateUrl: './layout-preview.html',
   styleUrl: './layout-preview.scss',
 })
-export class LayoutPreview {
+export class LayoutPreview implements AfterViewChecked {
+  @ViewChild('fullNameBlock')
+  public fullNameBlock?: ElementRef<HTMLElement>;
+
+  private lastFullNameMeasureKey = '';
   @Input() template!: Template;
   @Input() previewSource?: string;
   @ViewChild('image', { static: true })
@@ -56,6 +60,49 @@ export class LayoutPreview {
     }));
   }
 
+  ngAfterViewChecked(): void {
+    const element = this.fullNameBlock?.nativeElement;
+    const field = this.fullNameField;
+
+    if (!element || !field) return;
+
+    const isTargetBadge =
+      this.layoutName === 'Бейджи' &&
+      this.template.id === 1;
+
+    if (!isTargetBadge) {
+      element.style.fontSize = `${field.fontSize}px`;
+      return;
+    }
+
+    const key = [
+      this.fullName,
+      field.width,
+      field.fontSize,
+      field.fontWeight
+    ].join('|');
+
+    if (key === this.lastFullNameMeasureKey) return;
+
+    this.lastFullNameMeasureKey = key;
+
+    let fontSize = field.fontSize;
+    const minFontSize = 7;
+    const step = 1;
+
+    element.style.fontSize = `${fontSize}px`;
+
+    const lines = Array.from(element.children) as HTMLElement[];
+
+    const fits = () => lines.every(
+      line => line.scrollWidth <= line.clientWidth + 1
+    );
+
+    while (!fits() && fontSize > minFontSize) {
+      fontSize = Math.max(minFontSize, fontSize - step);
+      element.style.fontSize = `${fontSize}px`;
+    }
+  }
   public getDateLeft(): number {
     if (
       this.layoutName !== 'Бейджи' ||
@@ -216,9 +263,10 @@ export class LayoutPreview {
       return [`${surname} ${firstName}`, patronymic];
     }
 
-    const surname = words[0].slice(0, 25);
-    const firstName = (words[1] ?? '').slice(0, 20);
-    const patronymic = (words[2] ?? '').slice(0, 20);
+    const isTargetBadge = this.layoutName === 'Бейджи' && this.template.id === 1;
+    const surname = isTargetBadge ? words[0] : words[0].slice(0, 25);
+    const firstName = isTargetBadge ? (words[1] ?? '') : (words[1] ?? '').slice(0, 20);
+    const patronymic = isTargetBadge ? (words[2] ?? '') : (words[2] ?? '').slice(0, 20);
 
     if (this.layoutName === 'Визитки') {
       if (!firstName) {
@@ -240,9 +288,9 @@ export class LayoutPreview {
 
     if (this.layoutName === 'Бейджи' && this.template.id === 1) {
       return [
-        surname.slice(0, 15),
-        firstName.slice(0, 15),
-        patronymic.slice(0, 15)
+        surname,
+        firstName,
+        patronymic
       ].filter(Boolean);
     }
 
@@ -349,11 +397,11 @@ export class LayoutPreview {
     const [surname = '', firstName = '', patronymic = ''] =
       fullName.trim().split(/\s+/);
 
-    return [
-      surname.slice(0, 20),
-      firstName.slice(0, 15),
-      patronymic.slice(0, 15)
-    ]
+    const isTargetBadge =
+      this.layoutName === 'Бейджи' &&
+      this.template.id === 1;
+
+    return [surname, firstName, patronymic]
       .filter(Boolean)
       .join(' ');
   }

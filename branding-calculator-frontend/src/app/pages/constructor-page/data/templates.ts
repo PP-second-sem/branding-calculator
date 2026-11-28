@@ -16,7 +16,7 @@ export const layouts: Layout[] = [
             x: 20,
             y: 290,
             width: 270,
-            fontSize: 28,
+            fontSize: 35,
             fontWeight: 700,
             color: 'rgba(243, 241, 227, 1)',
           },

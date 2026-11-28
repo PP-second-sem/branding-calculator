@@ -48,11 +48,11 @@
         </div>
 
         <div
+            #fullNameBlock
             *ngIf="layoutName !== 'Дипломы'"
             class="layout-preview__full-name"
             [style.left.px]="fullNameField?.x"
             [style.top.px]="(fullNameField?.y ?? 0) + (hasWrappedPosition(position) ? 15 : 0)"
-            [style.fontSize.px]="fullNameField?.fontSize"
             [style.fontWeight]="fullNameField?.fontWeight"
             [style.color]="fullNameField?.color"
             [style.width.px]="fullNameField?.width"

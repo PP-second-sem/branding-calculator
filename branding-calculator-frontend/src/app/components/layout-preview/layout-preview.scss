@@ -287,9 +287,13 @@
         box-sizing: border-box;
         max-height: 3.6em;
         overflow: hidden;
-        overflow-wrap: break-word;
+        overflow-wrap: normal;
         word-break: normal;
         white-space: normal;
+
+        > div {
+            white-space: nowrap;
+        }
     }
 }
 
