@@ -248,7 +248,7 @@ export class LayoutPreview implements AfterViewChecked {
     );
   };
 
-  public formatDiplomaRecipientName(name: string): string {
+  public formatPresenterNameWithInitials(name: string): string {
     const parts = name.trim().split(/\s+/);
 
     if (parts.length < 2) {

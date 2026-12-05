@@ -44,7 +44,7 @@
                 [style.fontSize.px]="name.fontSize"
                 [style.fontWeight]="name.fontWeight"
                 [style.color]="name.color"
-            >{{ formatDiplomaRecipientName(fullName) }}</div>
+            >{{ formatPresenterNameWithInitials(fullName) }}</div>
         </div>
 
         <div
@@ -71,7 +71,7 @@
             <div
                 *ngFor="let name of (
                     layoutName === 'Сертификаты'
-                        ? [fullName]
+                        ? [formatPresenterNameWithInitials(fullName)]
                         : formatFullName(fullName)
                 ); let i = index"
                 [class.layout-preview__full-name-line--second]="
