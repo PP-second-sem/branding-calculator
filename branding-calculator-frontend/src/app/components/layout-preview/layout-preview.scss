@@ -168,9 +168,7 @@
     }
 
     &__event-short-description {
-        white-space: normal;
-        overflow-wrap: break-word;
-        word-break: normal;
+        max-height: 2lh;
     }
 
     &__event-date--split {

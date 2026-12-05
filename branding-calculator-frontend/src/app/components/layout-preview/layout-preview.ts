@@ -61,6 +61,10 @@ export class LayoutPreview implements AfterViewChecked {
   @Input() eventAgeLimit = '';
   @Input() eventAdditionalInfo = '';
   @ViewChild('cityText') cityText?: ElementRef<HTMLElement>;
+  @ViewChild('eventTitleBlock') private eventTitleBlock?: ElementRef<HTMLElement>;
+
+  private lastEventTitleMeasurement?: { element: HTMLElement; key: string };
+  private eventTitleFontsReady?: Promise<FontFaceSet>;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['certificateText']) {
@@ -179,6 +183,7 @@ export class LayoutPreview implements AfterViewChecked {
   ngAfterViewChecked(): void {
     this.adjustFullNameFontSize();
     this.adjustRecipientNameFontSize();
+    this.adjustEventTitleFontSize();
   }
 
 
@@ -588,6 +593,41 @@ export class LayoutPreview implements AfterViewChecked {
     }
 
     return `${startDate.day} ${startDate.monthName}\n${endDate.day} ${endDate.monthName}`;
+  }
+
+  private adjustEventTitleFontSize(): void {
+    const element = this.eventTitleBlock?.nativeElement;
+    const field = this.eventShortDescriptionField;
+
+    if (!element || !field) return;
+
+    const key = [this.eventShortDescription, field.width, field.fontSize, field.fontWeight].join('|');
+    const lastMeasurement = this.lastEventTitleMeasurement;
+    if (lastMeasurement?.element === element && lastMeasurement.key === key) return;
+
+    this.lastEventTitleMeasurement = { element, key };
+
+    let fontSize = field.fontSize;
+    const minFontSize = 7;
+    const overflows = () => element.scrollWidth > element.clientWidth ||
+      element.scrollHeight > element.clientHeight;
+
+    element.style.fontSize = fontSize + 'px';
+    while (fontSize > minFontSize && overflows()) {
+      fontSize = Math.max(minFontSize, fontSize - 1);
+      element.style.fontSize = fontSize + 'px';
+    }
+
+    const fonts = element.ownerDocument.fonts;
+    if (fonts?.status === 'loading' && fonts.ready !== this.eventTitleFontsReady) {
+      this.eventTitleFontsReady = fonts.ready;
+      void this.eventTitleFontsReady.then(() => {
+        if (this.eventTitleBlock?.nativeElement.isConnected) {
+          this.lastEventTitleMeasurement = undefined;
+          this.adjustEventTitleFontSize();
+        }
+      });
+    }
   }
 
   public adjustRecipientNameFontSize(): void {

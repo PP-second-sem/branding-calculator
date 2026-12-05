@@ -321,14 +321,15 @@
         </div>
 
         <div
-            *ngIf="eventShortDescriptionField"
+            *ngIf="eventShortDescriptionField as title"
+            #eventTitleBlock
             class="layout-preview__event-short-description"
-            [style.left.px]="eventShortDescriptionField.x"
-            [style.top.px]="eventShortDescriptionField.y"
-            [style.width.px]="eventShortDescriptionField.width"
-            [style.fontSize.px]="eventShortDescriptionField.fontSize"
-            [style.fontWeight]="eventShortDescriptionField.fontWeight"
-            [style.color]="eventShortDescriptionField.color"
+            [style.left.px]="title.x"
+            [style.top.px]="title.y"
+            [style.width.px]="title.width"
+            [style.fontSize.px]="title.fontSize"
+            [style.fontWeight]="title.fontWeight"
+            [style.color]="title.color"
         >
             {{ eventShortDescription }}
         </div>
