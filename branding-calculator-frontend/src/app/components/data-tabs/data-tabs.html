@@ -259,6 +259,7 @@
                 label="ФИО награждаемого"
                 placeholder="Иванову Ивану Ивановичу"
                 [value]="recipientName"
+                [maxlength]="layoutName === 'Дипломы' ? 60 : undefined"
                 (valueChange)="setRecipientName($event)"
             ></app-placeholder>
             
@@ -302,6 +303,7 @@
                 label="Текст"
                 placeholder="За победу в номинации «Лучший проект года»"
                 [value]="certificateText"
+                [maxlength]="430"
                 (valueChange)="setCertificateText($event)"
             ></app-placeholder>
         </div>
@@ -319,7 +321,6 @@
             <app-placeholder
                 label="Название"
                 placeholder="Название"
-                [maxlength]="24"
                 [value]="eventShortDescription"
                 (valueChange)="setEventShortDescription($event)"
             ></app-placeholder>

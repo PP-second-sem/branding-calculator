@@ -6,6 +6,7 @@
         #image
         class="layout-preview__image"
         [src]="previewSource ?? template.preview"
+        (load)="adjustRecipientNameFontSize()"
         alt=""
     >
     <div class="layout-preview__overlay"
@@ -44,15 +45,15 @@
                 [style.fontSize.px]="name.fontSize"
                 [style.fontWeight]="name.fontWeight"
                 [style.color]="name.color"
-            >{{ formatDiplomaRecipientName(fullName) }}</div>
+            >{{ formatPresenterNameWithInitials(fullName) }}</div>
         </div>
 
         <div
+            #fullNameBlock
             *ngIf="layoutName !== 'Дипломы'"
             class="layout-preview__full-name"
             [style.left.px]="fullNameField?.x"
             [style.top.px]="(fullNameField?.y ?? 0) + (hasWrappedPosition(position) ? 15 : 0)"
-            [style.fontSize.px]="fullNameField?.fontSize"
             [style.fontWeight]="fullNameField?.fontWeight"
             [style.color]="fullNameField?.color"
             [style.width.px]="fullNameField?.width"
@@ -71,7 +72,7 @@
             <div
                 *ngFor="let name of (
                     layoutName === 'Сертификаты'
-                        ? [fullName]
+                        ? [formatPresenterNameWithInitials(fullName)]
                         : formatFullName(fullName)
                 ); let i = index"
                 [class.layout-preview__full-name-line--second]="
@@ -81,17 +82,7 @@
                 [class.layout-preview__full-name-line--business-card-first-centered]="
                     i === 0 && layoutName === 'Визитки' && template.id === 4
                 "
-                [class.layout-preview__full-name-line--short]="
-                    i === 1 &&
-                    isShortFullName(fullName) &&
-                    layoutName === 'Визитки' &&
-                    template.id === 4
-                "
                 [style.--full-name-continuation-offset.px]="template.fullNameContinuationOffset ?? 0"
-                
-                [class.layout-preview__full-name-line--centered]="
-                    i === 1 && layoutName === 'Визитки' && template.id === 4 && isShortFullName(fullName)
-                "
                 [class.layout-preview__full-name-line--badge-centered]="
                     layoutName === 'Бейджи' && template.splitPatronymic === true
                 "
@@ -169,10 +160,12 @@
                 [style.--name-space.px]="(certificateTextField?.y ?? recipient.y) - recipient.y"
             >
                 <div
+                    #recipientNameBlock
                     class="layout-preview__recipient-name"
                     [class.layout-preview__recipient-name--centered]="template.id === 2 || template.id === 3"
                     [style.width.px]="recipient.width"
                     [style.fontSize.px]="recipient.fontSize"
+                    [style.--recipient-font-size.px]="recipient.fontSize"
                     [style.fontWeight]="recipient.fontWeight"
                     [style.color]="recipient.color"
                 >{{ recipientName }}</div>
@@ -191,11 +184,12 @@
         }
 
         <div *ngIf="layoutName !== 'Сертификаты' && recipientNameField"
+            #recipientNameBlock
             class="layout-preview__recipient-name"
             [class.layout-preview__recipient-name--centered]="layoutName === 'Дипломы'"
+            [class.layout-preview__recipient-name--diploma]="layoutName === 'Дипломы'"
             [style.left.px]="recipientNameField.x"
             [style.top.px]="recipientNameField.y"
-            [style.fontSize.px]="recipientNameField.fontSize"
             [style.fontWeight]="recipientNameField.fontWeight"
             [style.color]="recipientNameField.color"
             [style.width.px]="recipientNameField.width"
@@ -211,17 +205,23 @@
         </div>
 
         <div *ngIf="layoutName !== 'Сертификаты' && certificateTextField"
+            #certificateTextBlock
+            [style.fontSize.px]="layoutName === 'Дипломы'
+            ? certificateTextFontSize
+            : certificateTextField.fontSize"
             class="layout-preview__certificate-text"
             [class.layout-preview__certificate-text--centered]="layoutName === 'Дипломы'"
             [style.left.px]="certificateTextField.x"
             [style.top.px]="certificateTextField.y"
-            [style.fontSize.px]="certificateTextField.fontSize"
             [style.fontWeight]="certificateTextField.fontWeight"
             [style.color]="certificateTextField.color"
             [style.width.px]="certificateTextField.width"
         >
             <ng-container *ngIf="layoutName === 'Дипломы'; else regularText">
-                <div *ngFor="let line of formatDiplomaText(certificateText)">
+                <div
+                    *ngFor="let line of diplomaTextLines"
+                    class="layout-preview__certificate-line"
+                >
                     {{ line }}
                 </div>
             </ng-container>
@@ -321,14 +321,15 @@
         </div>
 
         <div
-            *ngIf="eventShortDescriptionField"
+            *ngIf="eventShortDescriptionField as title"
+            #eventTitleBlock
             class="layout-preview__event-short-description"
-            [style.left.px]="eventShortDescriptionField.x"
-            [style.top.px]="eventShortDescriptionField.y"
-            [style.width.px]="eventShortDescriptionField.width"
-            [style.fontSize.px]="eventShortDescriptionField.fontSize"
-            [style.fontWeight]="eventShortDescriptionField.fontWeight"
-            [style.color]="eventShortDescriptionField.color"
+            [style.left.px]="title.x"
+            [style.top.px]="title.y"
+            [style.width.px]="title.width"
+            [style.fontSize.px]="title.fontSize"
+            [style.fontWeight]="title.fontWeight"
+            [style.color]="title.color"
         >
             {{ eventShortDescription }}
         </div>

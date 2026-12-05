@@ -1,4 +1,4 @@
-import { Component, Input, ElementRef, ViewChild } from '@angular/core';
+import { Component, Input, ElementRef, ViewChild, AfterViewChecked, OnChanges, SimpleChanges, } from '@angular/core';
 import { Template, TextField } from '../../models/layout.model';
 import { CommonModule } from '@angular/common';
 import { QrCode } from '../qr-code/qr-code';
@@ -10,19 +10,39 @@ import type { QrCodeEntry } from '../../models/qr-code.model';
   templateUrl: './layout-preview.html',
   styleUrl: './layout-preview.scss',
 })
-export class LayoutPreview {
+export class LayoutPreview implements AfterViewChecked {
+  @ViewChild('fullNameBlock')
+  public fullNameBlock?: ElementRef<HTMLElement>;
+
+  private lastFullNameMeasurement?: { element: HTMLElement; key: string };
+  private fullNameFontsReady?: Promise<FontFaceSet>;
   @Input() template!: Template;
   @Input() previewSource?: string;
   @ViewChild('image', { static: true })
   public image!: ElementRef<HTMLImageElement>;
   @ViewChild('preview', { static: true })
   public preview!: ElementRef<HTMLElement>;
+  @ViewChild('recipientNameBlock')
+  public recipientNameBlock?: ElementRef<HTMLElement>;
+
+  private lastRecipientNameMeasurement?: { element: HTMLElement; key: string };
+  private recipientNameFontsReady?: Promise<FontFaceSet>;
+  @ViewChild('certificateTextBlock')
+  public certificateTextBlock?: ElementRef<HTMLElement>;
+
+  private lastCertificateTextMeasureKey = '';
   @Input() layoutName = '';
   @Input() fullName: string = '';
   @Input() recipientName: string = '';
   @Input() position: string = ''; 
   @Input() phone: string = ''; 
   @Input() certificateText: string = '';
+  public diplomaTextLines: string[] = [];
+
+  public certificateTextFontSize = 8;
+
+  private readonly certificateTextMaxHeight = 90;
+  private readonly certificateTextMinFontSize = 5;
   @Input() mobilePhone: string = ''; 
   @Input() email: string = '';
   @Input() address: string = '';  
@@ -41,6 +61,110 @@ export class LayoutPreview {
   @Input() eventAgeLimit = '';
   @Input() eventAdditionalInfo = '';
   @ViewChild('cityText') cityText?: ElementRef<HTMLElement>;
+  @ViewChild('eventTitleBlock') private eventTitleBlock?: ElementRef<HTMLElement>;
+
+  private lastEventTitleMeasurement?: { element: HTMLElement; key: string };
+  private eventTitleFontsReady?: Promise<FontFaceSet>;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['certificateText']) {
+        this.updateDiplomaText();
+    }
+  }
+
+  private updateDiplomaText(): void {
+    const field = this.certificateTextField;
+
+    if (!field || this.layoutName !== 'Дипломы') return;
+
+    this.certificateTextFontSize = field.fontSize;
+
+    const element = this.certificateTextBlock?.nativeElement;
+
+    if (!element) {
+        this.diplomaTextLines = [this.certificateText];
+        return;
+    }
+
+    const measure = document.createElement('span');
+    const styles = getComputedStyle(element);
+
+    Object.assign(measure.style, {
+        position: 'absolute',
+        visibility: 'hidden',
+        whiteSpace: 'nowrap',
+        fontFamily: styles.fontFamily,
+        fontWeight: String(field.fontWeight),
+        fontSize: `${field.fontSize}px`,
+        letterSpacing: styles.letterSpacing
+    });
+
+    document.body.appendChild(measure);
+
+    const words = this.certificateText.trim().split(/\s+/).filter(Boolean);
+
+    const shortWords = new Set([
+        'в', 'во', 'на', 'к', 'ко', 'с', 'со', 'у', 'о', 'об',
+        'от', 'до', 'за', 'из', 'по', 'при', 'для', 'и', 'а',
+        'но', 'или', 'г.'
+    ]);
+
+    const makeLines = (fontSize: number): string[] => {
+        measure.style.fontSize = `${fontSize}px`;
+
+        const lines: string[] = [];
+        let current = '';
+
+        for (const word of words) {
+            const candidate = current ? `${current} ${word}` : word;
+
+            measure.textContent = candidate;
+
+            if (measure.getBoundingClientRect().width <= field.width) {
+                current = candidate;
+                continue;
+            }
+
+            if (current) {
+                const parts = current.split(' ');
+                const lastWord = parts[parts.length - 1];
+
+                if (shortWords.has(lastWord.toLowerCase())) {
+                    parts.pop();
+                    lines.push(parts.join(' '));
+                    current = `${lastWord} ${word}`;
+                } else {
+                    lines.push(current);
+                    current = word;
+                }
+            } else {
+                current = word;
+            }
+        }
+
+        if (current) lines.push(current);
+
+        return lines;
+    };
+
+    let fontSize = field.fontSize;
+    let lines = makeLines(fontSize);
+
+    const lineHeight = parseFloat(styles.lineHeight) || fontSize * 1.2;
+
+    while (
+        lines.length * lineHeight > this.certificateTextMaxHeight &&
+        fontSize > this.certificateTextMinFontSize
+    ) {
+        fontSize--;
+        lines = makeLines(fontSize);
+    }
+
+    this.diplomaTextLines = lines;
+    this.certificateTextFontSize = fontSize;
+
+    measure.remove();
+  }
 
   public get positionedQrCodes() {
     const positions = this.template.qrCodes ?? [];
@@ -55,6 +179,13 @@ export class LayoutPreview {
       ...positions[firstPosition + index],
     }));
   }
+
+  ngAfterViewChecked(): void {
+    this.adjustFullNameFontSize();
+    this.adjustRecipientNameFontSize();
+    this.adjustEventTitleFontSize();
+  }
+
 
   public getDateLeft(): number {
     if (
@@ -123,7 +254,7 @@ export class LayoutPreview {
     );
   };
 
-  public formatDiplomaRecipientName(name: string): string {
+  public formatPresenterNameWithInitials(name: string): string {
     const parts = name.trim().split(/\s+/);
 
     if (parts.length < 2) {
@@ -189,6 +320,11 @@ export class LayoutPreview {
   }
 
   public formatFullName(fullName: string): string[] {
+    if (this.layoutName === 'Визитки') {
+      const [surname, ...givenNames] = fullName.trim().split(/\s+/);
+      return [surname, givenNames.join(' ')].filter(Boolean);
+    }
+
     const limitedName = this.limitFullNameParts(fullName);
     const words = limitedName.split(/\s+/).filter(Boolean);
 
@@ -216,33 +352,16 @@ export class LayoutPreview {
       return [`${surname} ${firstName}`, patronymic];
     }
 
-    const surname = words[0].slice(0, 25);
-    const firstName = (words[1] ?? '').slice(0, 20);
-    const patronymic = (words[2] ?? '').slice(0, 20);
-
-    if (this.layoutName === 'Визитки') {
-      if (!firstName) {
-        return [surname];
-      }
-
-      if (!patronymic) {
-        return [surname, firstName];
-      }
-
-      const secondLine = `${firstName} ${patronymic}`;
-
-      if (secondLine.length <= 23) {
-        return [surname, secondLine];
-      }
-
-      return [surname, `${firstName[0]}. ${patronymic[0]}.`];
-    }
+    const isTargetBadge = this.layoutName === 'Бейджи' && this.template.id === 1;
+    const surname = isTargetBadge ? words[0] : words[0].slice(0, 25);
+    const firstName = isTargetBadge ? (words[1] ?? '') : (words[1] ?? '').slice(0, 20);
+    const patronymic = isTargetBadge ? (words[2] ?? '') : (words[2] ?? '').slice(0, 20);
 
     if (this.layoutName === 'Бейджи' && this.template.id === 1) {
       return [
-        surname.slice(0, 15),
-        firstName.slice(0, 15),
-        patronymic.slice(0, 15)
+        surname,
+        firstName,
+        patronymic
       ].filter(Boolean);
     }
 
@@ -309,16 +428,6 @@ export class LayoutPreview {
     return position;
   }
 
-  public isShortFullName(fullName: string): boolean {
-    const words = fullName.trim().split(/\s+/);
-
-    if (words.length < 3) {
-        return false;
-    }
-
-    return `${words[1]} ${words[2]}`.length > 25;
-  }
-
   public get cityField(): TextField | undefined {
     return this.template.textFields.find(
       field => field.type === 'city'
@@ -349,56 +458,13 @@ export class LayoutPreview {
     const [surname = '', firstName = '', patronymic = ''] =
       fullName.trim().split(/\s+/);
 
-    return [
-      surname.slice(0, 20),
-      firstName.slice(0, 15),
-      patronymic.slice(0, 15)
-    ]
+    const isTargetBadge =
+      this.layoutName === 'Бейджи' &&
+      this.template.id === 1;
+
+    return [surname, firstName, patronymic]
       .filter(Boolean)
       .join(' ');
-  }
-
-  public formatDiplomaText(text: string, maxLineLength = 35): string[] {
-    const words = text.trim().split(/\s+/).filter(Boolean);
-    const lines: string[] = [];
-    const shortWords = new Set([
-      'в', 'во', 'на', 'к', 'ко', 'с', 'со', 'у', 'о', 'об',
-      'от', 'до', 'за', 'из', 'по', 'при', 'для', 'и', 'а',
-      'но', 'или', 'г.'
-    ]);
-
-    let currentLine = '';
-
-    for (let i = 0; i < words.length; i++) {
-      const word = words[i];
-      const nextLine = currentLine ? `${currentLine} ${word}` : word;
-
-      if (nextLine.length <= maxLineLength) {
-        currentLine = nextLine;
-        continue;
-      }
-
-      if (currentLine) {
-        const lastWord = currentLine.split(/\s+/).at(-1) ?? '';
-
-        if (shortWords.has(lastWord.toLowerCase())) {
-          currentLine = currentLine.slice(0, -(lastWord.length)).trimEnd();
-          lines.push(currentLine);
-          currentLine = `${lastWord} ${word}`;
-        } else {
-          lines.push(currentLine);
-          currentLine = word;
-        }
-      } else {
-        currentLine = word;
-      }
-    }
-
-    if (currentLine) {
-      lines.push(currentLine);
-    }
-
-    return lines;
   }
 
   public getRecipientNameLines(fullName: string): string[] {
@@ -527,6 +593,162 @@ export class LayoutPreview {
     }
 
     return `${startDate.day} ${startDate.monthName}\n${endDate.day} ${endDate.monthName}`;
+  }
+
+  private adjustEventTitleFontSize(): void {
+    const element = this.eventTitleBlock?.nativeElement;
+    const field = this.eventShortDescriptionField;
+
+    if (!element || !field) return;
+
+    const key = [this.eventShortDescription, field.width, field.fontSize, field.fontWeight].join('|');
+    const lastMeasurement = this.lastEventTitleMeasurement;
+    if (lastMeasurement?.element === element && lastMeasurement.key === key) return;
+
+    this.lastEventTitleMeasurement = { element, key };
+
+    let fontSize = field.fontSize;
+    const minFontSize = 7;
+    const overflows = () => element.scrollWidth > element.clientWidth ||
+      element.scrollHeight > element.clientHeight;
+
+    element.style.fontSize = fontSize + 'px';
+    while (fontSize > minFontSize && overflows()) {
+      fontSize = Math.max(minFontSize, fontSize - 1);
+      element.style.fontSize = fontSize + 'px';
+    }
+
+    const fonts = element.ownerDocument.fonts;
+    if (fonts?.status === 'loading' && fonts.ready !== this.eventTitleFontsReady) {
+      this.eventTitleFontsReady = fonts.ready;
+      void this.eventTitleFontsReady.then(() => {
+        if (this.eventTitleBlock?.nativeElement.isConnected) {
+          this.lastEventTitleMeasurement = undefined;
+          this.adjustEventTitleFontSize();
+        }
+      });
+    }
+  }
+
+  public adjustRecipientNameFontSize(): void {
+    const element = this.recipientNameBlock?.nativeElement;
+    const field = this.recipientNameField;
+
+    if (!element || !field) return;
+
+    const isTargetCertificate =
+      this.layoutName === 'Сертификаты' && (this.template.id === 2 || this.template.id === 3);
+
+    if (this.layoutName !== 'Дипломы' && !isTargetCertificate) {
+      this.lastRecipientNameMeasurement = undefined;
+      element.style.fontSize = `${field.fontSize}px`;
+      return;
+    }
+
+    const width = isTargetCertificate ? element.clientWidth : field.width;
+    if (width === 0) return;
+
+    const key = [
+      this.layoutName,
+      this.template.id,
+      this.recipientName,
+      width,
+      field.fontSize,
+      field.fontWeight
+    ].join('|');
+
+    const lastMeasurement = this.lastRecipientNameMeasurement;
+    if (lastMeasurement?.element === element && lastMeasurement.key === key) return;
+
+    this.lastRecipientNameMeasurement = { element, key };
+
+    let fontSize = field.fontSize;
+    const minFontSize = isTargetCertificate ? 1 : 7;
+    let fits: () => boolean;
+    if (isTargetCertificate) {
+      const text = element.ownerDocument.createRange();
+      text.selectNodeContents(element);
+      const availableWidth = element.getBoundingClientRect().width;
+      fits = () => text.getBoundingClientRect().width <= availableWidth;
+    } else {
+      const lines = Array.from(element.children);
+      fits = () => lines.every(line => line.scrollWidth <= line.clientWidth + 1);
+    }
+
+    element.style.fontSize = `${fontSize}px`;
+    while (!fits() && fontSize > minFontSize) {
+      fontSize = Math.max(minFontSize, fontSize - 1);
+      element.style.fontSize = `${fontSize}px`;
+    }
+
+    const fonts = element.ownerDocument.fonts;
+    if (isTargetCertificate && fonts?.status === 'loading' && fonts.ready !== this.recipientNameFontsReady) {
+      this.recipientNameFontsReady = fonts.ready;
+      void this.recipientNameFontsReady.then(() => {
+        if (this.layoutName === 'Сертификаты' && this.recipientNameBlock?.nativeElement.isConnected) {
+          this.lastRecipientNameMeasurement = undefined;
+          this.adjustRecipientNameFontSize();
+        }
+      });
+    }
+  }
+
+  private adjustFullNameFontSize(): void {
+    const element = this.fullNameBlock?.nativeElement;
+    const field = this.fullNameField;
+
+    if (!element || !field) return;
+
+    const isBusinessCard = this.layoutName === 'Визитки';
+    const isTargetBadge = this.layoutName === 'Бейджи' && this.template.id === 1;
+
+    if (!isBusinessCard && !isTargetBadge) {
+      this.lastFullNameMeasurement = undefined;
+      element.style.fontSize = `${field.fontSize}px`;
+      return;
+    }
+
+    const key = [
+      this.layoutName,
+      this.template.id,
+      this.fullName,
+      field.width,
+      field.fontSize,
+      field.fontWeight
+    ].join('|');
+
+    const lastMeasurement = this.lastFullNameMeasurement;
+    if (lastMeasurement?.element === element && lastMeasurement.key === key) return;
+
+    this.lastFullNameMeasurement = { element, key };
+
+    let fontSize = field.fontSize;
+    const minFontSize = isBusinessCard ? 1 : 7;
+    const step = 1;
+
+    element.style.fontSize = `${fontSize}px`;
+
+    const lines = Array.from(element.children) as HTMLElement[];
+
+    const fits = () => lines.every(
+      line => line.scrollWidth <= line.clientWidth + 1
+    );
+
+    while (!fits() && fontSize > minFontSize) {
+      fontSize = Math.max(minFontSize, fontSize - step);
+      element.style.fontSize = `${fontSize}px`;
+    }
+
+    const fonts = element.ownerDocument.fonts;
+    if (isBusinessCard && fonts?.status === 'loading' && fonts.ready !== this.fullNameFontsReady) {
+      this.fullNameFontsReady = fonts.ready;
+      void this.fullNameFontsReady.then(() => {
+        if (this.layoutName === 'Визитки' && this.fullNameBlock?.nativeElement.isConnected) {
+          this.lastFullNameMeasurement = undefined;
+          this.adjustFullNameFontSize();
+        }
+      });
+    }
   }
 }
 
