@@ -246,6 +246,15 @@
         padding-bottom: 4px;
         white-space: normal;
         overflow-wrap: anywhere;
+
+        &.layout-preview__recipient-name--centered {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: calc(var(--recipient-font-size) * 1.2);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
     }
 
     > .layout-preview__certificate-text {

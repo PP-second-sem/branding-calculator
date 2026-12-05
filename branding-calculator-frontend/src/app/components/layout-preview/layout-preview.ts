@@ -25,7 +25,8 @@ export class LayoutPreview implements AfterViewChecked {
   @ViewChild('recipientNameBlock')
   public recipientNameBlock?: ElementRef<HTMLElement>;
 
-  private lastRecipientNameMeasureKey = '';
+  private lastRecipientNameMeasurement?: { element: HTMLElement; key: string };
+  private recipientNameFontsReady?: Promise<FontFaceSet>;
   @ViewChild('certificateTextBlock')
   public certificateTextBlock?: ElementRef<HTMLElement>;
 
@@ -589,46 +590,66 @@ export class LayoutPreview implements AfterViewChecked {
     return `${startDate.day} ${startDate.monthName}\n${endDate.day} ${endDate.monthName}`;
   }
 
-  private adjustRecipientNameFontSize(): void {
+  public adjustRecipientNameFontSize(): void {
     const element = this.recipientNameBlock?.nativeElement;
     const field = this.recipientNameField;
 
     if (!element || !field) return;
 
-    const isTargetDiploma =
-      this.layoutName === 'Дипломы';
+    const isTargetCertificate =
+      this.layoutName === 'Сертификаты' && (this.template.id === 2 || this.template.id === 3);
 
-    if (!isTargetDiploma) {
+    if (this.layoutName !== 'Дипломы' && !isTargetCertificate) {
+      this.lastRecipientNameMeasurement = undefined;
       element.style.fontSize = `${field.fontSize}px`;
       return;
     }
 
+    const width = isTargetCertificate ? element.clientWidth : field.width;
+    if (width === 0) return;
+
     const key = [
+      this.layoutName,
+      this.template.id,
       this.recipientName,
-      field.width,
+      width,
       field.fontSize,
       field.fontWeight
     ].join('|');
 
-    if (key === this.lastRecipientNameMeasureKey) return;
+    const lastMeasurement = this.lastRecipientNameMeasurement;
+    if (lastMeasurement?.element === element && lastMeasurement.key === key) return;
 
-    this.lastRecipientNameMeasureKey = key;
+    this.lastRecipientNameMeasurement = { element, key };
 
     let fontSize = field.fontSize;
-    const minFontSize = 7;
-    const step = 1;
+    const minFontSize = isTargetCertificate ? 1 : 7;
+    let fits: () => boolean;
+    if (isTargetCertificate) {
+      const text = element.ownerDocument.createRange();
+      text.selectNodeContents(element);
+      const availableWidth = element.getBoundingClientRect().width;
+      fits = () => text.getBoundingClientRect().width <= availableWidth;
+    } else {
+      const lines = Array.from(element.children);
+      fits = () => lines.every(line => line.scrollWidth <= line.clientWidth + 1);
+    }
 
     element.style.fontSize = `${fontSize}px`;
-
-    const lines = Array.from(element.children) as HTMLElement[];
-
-    const fits = () => lines.every(
-      line => line.scrollWidth <= line.clientWidth + 1
-    );
-
     while (!fits() && fontSize > minFontSize) {
-      fontSize = Math.max(minFontSize, fontSize - step);
+      fontSize = Math.max(minFontSize, fontSize - 1);
       element.style.fontSize = `${fontSize}px`;
+    }
+
+    const fonts = element.ownerDocument.fonts;
+    if (isTargetCertificate && fonts?.status === 'loading' && fonts.ready !== this.recipientNameFontsReady) {
+      this.recipientNameFontsReady = fonts.ready;
+      void this.recipientNameFontsReady.then(() => {
+        if (this.layoutName === 'Сертификаты' && this.recipientNameBlock?.nativeElement.isConnected) {
+          this.lastRecipientNameMeasurement = undefined;
+          this.adjustRecipientNameFontSize();
+        }
+      });
     }
   }
 

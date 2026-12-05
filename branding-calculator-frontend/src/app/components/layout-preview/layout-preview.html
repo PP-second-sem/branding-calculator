@@ -6,6 +6,7 @@
         #image
         class="layout-preview__image"
         [src]="previewSource ?? template.preview"
+        (load)="adjustRecipientNameFontSize()"
         alt=""
     >
     <div class="layout-preview__overlay"
@@ -159,10 +160,12 @@
                 [style.--name-space.px]="(certificateTextField?.y ?? recipient.y) - recipient.y"
             >
                 <div
+                    #recipientNameBlock
                     class="layout-preview__recipient-name"
                     [class.layout-preview__recipient-name--centered]="template.id === 2 || template.id === 3"
                     [style.width.px]="recipient.width"
                     [style.fontSize.px]="recipient.fontSize"
+                    [style.--recipient-font-size.px]="recipient.fontSize"
                     [style.fontWeight]="recipient.fontWeight"
                     [style.color]="recipient.color"
                 >{{ recipientName }}</div>
