@@ -212,17 +212,23 @@
         </div>
 
         <div *ngIf="layoutName !== 'Сертификаты' && certificateTextField"
+            #certificateTextBlock
+            [style.fontSize.px]="layoutName === 'Дипломы'
+            ? certificateTextFontSize
+            : certificateTextField.fontSize"
             class="layout-preview__certificate-text"
             [class.layout-preview__certificate-text--centered]="layoutName === 'Дипломы'"
             [style.left.px]="certificateTextField.x"
             [style.top.px]="certificateTextField.y"
-            [style.fontSize.px]="certificateTextField.fontSize"
             [style.fontWeight]="certificateTextField.fontWeight"
             [style.color]="certificateTextField.color"
             [style.width.px]="certificateTextField.width"
         >
             <ng-container *ngIf="layoutName === 'Дипломы'; else regularText">
-                <div *ngFor="let line of formatDiplomaText(certificateText)">
+                <div
+                    *ngFor="let line of diplomaTextLines"
+                    class="layout-preview__certificate-line"
+                >
                     {{ line }}
                 </div>
             </ng-container>

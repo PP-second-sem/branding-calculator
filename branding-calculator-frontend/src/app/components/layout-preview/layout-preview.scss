@@ -322,3 +322,26 @@
     word-break: normal;
   }
 }
+
+.layout-preview__certificate-text--centered {
+    box-sizing: border-box;
+    height: 100px;
+    overflow: hidden;
+    white-space: normal;
+
+    > div {
+        white-space: nowrap;
+        text-align: center;
+    }
+}
+
+.layout-preview__certificate-text--centered {
+    box-sizing: border-box;
+    height: 90px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.layout-preview__certificate-line {
+    white-space: nowrap;
+}

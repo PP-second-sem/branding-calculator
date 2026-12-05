@@ -1,4 +1,4 @@
-import { Component, Input, ElementRef, ViewChild, AfterViewChecked } from '@angular/core';
+import { Component, Input, ElementRef, ViewChild, AfterViewChecked, OnChanges, SimpleChanges, } from '@angular/core';
 import { Template, TextField } from '../../models/layout.model';
 import { CommonModule } from '@angular/common';
 import { QrCode } from '../qr-code/qr-code';
@@ -25,12 +25,22 @@ export class LayoutPreview implements AfterViewChecked {
   public recipientNameBlock?: ElementRef<HTMLElement>;
 
   private lastRecipientNameMeasureKey = '';
+  @ViewChild('certificateTextBlock')
+  public certificateTextBlock?: ElementRef<HTMLElement>;
+
+  private lastCertificateTextMeasureKey = '';
   @Input() layoutName = '';
   @Input() fullName: string = '';
   @Input() recipientName: string = '';
   @Input() position: string = ''; 
   @Input() phone: string = ''; 
   @Input() certificateText: string = '';
+  public diplomaTextLines: string[] = [];
+
+  public certificateTextFontSize = 8;
+
+  private readonly certificateTextMaxHeight = 90;
+  private readonly certificateTextMinFontSize = 5;
   @Input() mobilePhone: string = ''; 
   @Input() email: string = '';
   @Input() address: string = '';  
@@ -49,6 +59,106 @@ export class LayoutPreview implements AfterViewChecked {
   @Input() eventAgeLimit = '';
   @Input() eventAdditionalInfo = '';
   @ViewChild('cityText') cityText?: ElementRef<HTMLElement>;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['certificateText']) {
+        this.updateDiplomaText();
+    }
+  }
+
+  private updateDiplomaText(): void {
+    const field = this.certificateTextField;
+
+    if (!field || this.layoutName !== 'Дипломы') return;
+
+    this.certificateTextFontSize = field.fontSize;
+
+    const element = this.certificateTextBlock?.nativeElement;
+
+    if (!element) {
+        this.diplomaTextLines = [this.certificateText];
+        return;
+    }
+
+    const measure = document.createElement('span');
+    const styles = getComputedStyle(element);
+
+    Object.assign(measure.style, {
+        position: 'absolute',
+        visibility: 'hidden',
+        whiteSpace: 'nowrap',
+        fontFamily: styles.fontFamily,
+        fontWeight: String(field.fontWeight),
+        fontSize: `${field.fontSize}px`,
+        letterSpacing: styles.letterSpacing
+    });
+
+    document.body.appendChild(measure);
+
+    const words = this.certificateText.trim().split(/\s+/).filter(Boolean);
+
+    const shortWords = new Set([
+        'в', 'во', 'на', 'к', 'ко', 'с', 'со', 'у', 'о', 'об',
+        'от', 'до', 'за', 'из', 'по', 'при', 'для', 'и', 'а',
+        'но', 'или', 'г.'
+    ]);
+
+    const makeLines = (fontSize: number): string[] => {
+        measure.style.fontSize = `${fontSize}px`;
+
+        const lines: string[] = [];
+        let current = '';
+
+        for (const word of words) {
+            const candidate = current ? `${current} ${word}` : word;
+
+            measure.textContent = candidate;
+
+            if (measure.getBoundingClientRect().width <= field.width) {
+                current = candidate;
+                continue;
+            }
+
+            if (current) {
+                const parts = current.split(' ');
+                const lastWord = parts[parts.length - 1];
+
+                if (shortWords.has(lastWord.toLowerCase())) {
+                    parts.pop();
+                    lines.push(parts.join(' '));
+                    current = `${lastWord} ${word}`;
+                } else {
+                    lines.push(current);
+                    current = word;
+                }
+            } else {
+                current = word;
+            }
+        }
+
+        if (current) lines.push(current);
+
+        return lines;
+    };
+
+    let fontSize = field.fontSize;
+    let lines = makeLines(fontSize);
+
+    const lineHeight = parseFloat(styles.lineHeight) || fontSize * 1.2;
+
+    while (
+        lines.length * lineHeight > this.certificateTextMaxHeight &&
+        fontSize > this.certificateTextMinFontSize
+    ) {
+        fontSize--;
+        lines = makeLines(fontSize);
+    }
+
+    this.diplomaTextLines = lines;
+    this.certificateTextFontSize = fontSize;
+
+    measure.remove();
+  }
 
   public get positionedQrCodes() {
     const positions = this.template.qrCodes ?? [];
@@ -69,7 +179,7 @@ export class LayoutPreview implements AfterViewChecked {
     this.adjustRecipientNameFontSize();
   }
 
-  
+
   public getDateLeft(): number {
     if (
       this.layoutName !== 'Бейджи' ||
@@ -371,49 +481,6 @@ export class LayoutPreview implements AfterViewChecked {
     return [surname, firstName, patronymic]
       .filter(Boolean)
       .join(' ');
-  }
-
-  public formatDiplomaText(text: string, maxLineLength = 35): string[] {
-    const words = text.trim().split(/\s+/).filter(Boolean);
-    const lines: string[] = [];
-    const shortWords = new Set([
-      'в', 'во', 'на', 'к', 'ко', 'с', 'со', 'у', 'о', 'об',
-      'от', 'до', 'за', 'из', 'по', 'при', 'для', 'и', 'а',
-      'но', 'или', 'г.'
-    ]);
-
-    let currentLine = '';
-
-    for (let i = 0; i < words.length; i++) {
-      const word = words[i];
-      const nextLine = currentLine ? `${currentLine} ${word}` : word;
-
-      if (nextLine.length <= maxLineLength) {
-        currentLine = nextLine;
-        continue;
-      }
-
-      if (currentLine) {
-        const lastWord = currentLine.split(/\s+/).at(-1) ?? '';
-
-        if (shortWords.has(lastWord.toLowerCase())) {
-          currentLine = currentLine.slice(0, -(lastWord.length)).trimEnd();
-          lines.push(currentLine);
-          currentLine = `${lastWord} ${word}`;
-        } else {
-          lines.push(currentLine);
-          currentLine = word;
-        }
-      } else {
-        currentLine = word;
-      }
-    }
-
-    if (currentLine) {
-      lines.push(currentLine);
-    }
-
-    return lines;
   }
 
   public getRecipientNameLines(fullName: string): string[] {
