@@ -259,6 +259,7 @@
                 label="ФИО награждаемого"
                 placeholder="Иванову Ивану Ивановичу"
                 [value]="recipientName"
+                [maxlength]="layoutName === 'Дипломы' ? 60 : undefined"
                 (valueChange)="setRecipientName($event)"
             ></app-placeholder>
             

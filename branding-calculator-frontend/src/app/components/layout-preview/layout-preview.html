@@ -191,11 +191,12 @@
         }
 
         <div *ngIf="layoutName !== 'Сертификаты' && recipientNameField"
+            #recipientNameBlock
             class="layout-preview__recipient-name"
             [class.layout-preview__recipient-name--centered]="layoutName === 'Дипломы'"
+            [class.layout-preview__recipient-name--diploma]="layoutName === 'Дипломы'"
             [style.left.px]="recipientNameField.x"
             [style.top.px]="recipientNameField.y"
-            [style.fontSize.px]="recipientNameField.fontSize"
             [style.fontWeight]="recipientNameField.fontWeight"
             [style.color]="recipientNameField.color"
             [style.width.px]="recipientNameField.width"

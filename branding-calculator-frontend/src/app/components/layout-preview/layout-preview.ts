@@ -21,6 +21,10 @@ export class LayoutPreview implements AfterViewChecked {
   public image!: ElementRef<HTMLImageElement>;
   @ViewChild('preview', { static: true })
   public preview!: ElementRef<HTMLElement>;
+  @ViewChild('recipientNameBlock')
+  public recipientNameBlock?: ElementRef<HTMLElement>;
+
+  private lastRecipientNameMeasureKey = '';
   @Input() layoutName = '';
   @Input() fullName: string = '';
   @Input() recipientName: string = '';
@@ -61,48 +65,11 @@ export class LayoutPreview implements AfterViewChecked {
   }
 
   ngAfterViewChecked(): void {
-    const element = this.fullNameBlock?.nativeElement;
-    const field = this.fullNameField;
-
-    if (!element || !field) return;
-
-    const isTargetBadge =
-      this.layoutName === 'Бейджи' &&
-      this.template.id === 1;
-
-    if (!isTargetBadge) {
-      element.style.fontSize = `${field.fontSize}px`;
-      return;
-    }
-
-    const key = [
-      this.fullName,
-      field.width,
-      field.fontSize,
-      field.fontWeight
-    ].join('|');
-
-    if (key === this.lastFullNameMeasureKey) return;
-
-    this.lastFullNameMeasureKey = key;
-
-    let fontSize = field.fontSize;
-    const minFontSize = 7;
-    const step = 1;
-
-    element.style.fontSize = `${fontSize}px`;
-
-    const lines = Array.from(element.children) as HTMLElement[];
-
-    const fits = () => lines.every(
-      line => line.scrollWidth <= line.clientWidth + 1
-    );
-
-    while (!fits() && fontSize > minFontSize) {
-      fontSize = Math.max(minFontSize, fontSize - step);
-      element.style.fontSize = `${fontSize}px`;
-    }
+    this.adjustFullNameFontSize();
+    this.adjustRecipientNameFontSize();
   }
+
+  
   public getDateLeft(): number {
     if (
       this.layoutName !== 'Бейджи' ||
@@ -575,6 +542,93 @@ export class LayoutPreview implements AfterViewChecked {
     }
 
     return `${startDate.day} ${startDate.monthName}\n${endDate.day} ${endDate.monthName}`;
+  }
+
+  private adjustRecipientNameFontSize(): void {
+    const element = this.recipientNameBlock?.nativeElement;
+    const field = this.recipientNameField;
+
+    if (!element || !field) return;
+
+    const isTargetDiploma =
+      this.layoutName === 'Дипломы';
+
+    if (!isTargetDiploma) {
+      element.style.fontSize = `${field.fontSize}px`;
+      return;
+    }
+
+    const key = [
+      this.recipientName,
+      field.width,
+      field.fontSize,
+      field.fontWeight
+    ].join('|');
+
+    if (key === this.lastRecipientNameMeasureKey) return;
+
+    this.lastRecipientNameMeasureKey = key;
+
+    let fontSize = field.fontSize;
+    const minFontSize = 7;
+    const step = 1;
+
+    element.style.fontSize = `${fontSize}px`;
+
+    const lines = Array.from(element.children) as HTMLElement[];
+
+    const fits = () => lines.every(
+      line => line.scrollWidth <= line.clientWidth + 1
+    );
+
+    while (!fits() && fontSize > minFontSize) {
+      fontSize = Math.max(minFontSize, fontSize - step);
+      element.style.fontSize = `${fontSize}px`;
+    }
+  }
+
+  private adjustFullNameFontSize(): void {
+    const element = this.fullNameBlock?.nativeElement;
+    const field = this.fullNameField;
+
+    if (!element || !field) return;
+
+    const isTargetBadge =
+      this.layoutName === 'Бейджи' &&
+      this.template.id === 1;
+
+    if (!isTargetBadge) {
+      element.style.fontSize = `${field.fontSize}px`;
+      return;
+    }
+
+    const key = [
+      this.fullName,
+      field.width,
+      field.fontSize,
+      field.fontWeight
+    ].join('|');
+
+    if (key === this.lastFullNameMeasureKey) return;
+
+    this.lastFullNameMeasureKey = key;
+
+    let fontSize = field.fontSize;
+    const minFontSize = 7;
+    const step = 1;
+
+    element.style.fontSize = `${fontSize}px`;
+
+    const lines = Array.from(element.children) as HTMLElement[];
+
+    const fits = () => lines.every(
+      line => line.scrollWidth <= line.clientWidth + 1
+    );
+
+    while (!fits() && fontSize > minFontSize) {
+      fontSize = Math.max(minFontSize, fontSize - step);
+      element.style.fontSize = `${fontSize}px`;
+    }
   }
 }
 
