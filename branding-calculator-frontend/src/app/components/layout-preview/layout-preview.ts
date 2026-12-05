@@ -14,7 +14,8 @@ export class LayoutPreview implements AfterViewChecked {
   @ViewChild('fullNameBlock')
   public fullNameBlock?: ElementRef<HTMLElement>;
 
-  private lastFullNameMeasureKey = '';
+  private lastFullNameMeasurement?: { element: HTMLElement; key: string };
+  private fullNameFontsReady?: Promise<FontFaceSet>;
   @Input() template!: Template;
   @Input() previewSource?: string;
   @ViewChild('image', { static: true })
@@ -313,6 +314,11 @@ export class LayoutPreview implements AfterViewChecked {
   }
 
   public formatFullName(fullName: string): string[] {
+    if (this.layoutName === 'Визитки') {
+      const [surname, ...givenNames] = fullName.trim().split(/\s+/);
+      return [surname, givenNames.join(' ')].filter(Boolean);
+    }
+
     const limitedName = this.limitFullNameParts(fullName);
     const words = limitedName.split(/\s+/).filter(Boolean);
 
@@ -344,24 +350,6 @@ export class LayoutPreview implements AfterViewChecked {
     const surname = isTargetBadge ? words[0] : words[0].slice(0, 25);
     const firstName = isTargetBadge ? (words[1] ?? '') : (words[1] ?? '').slice(0, 20);
     const patronymic = isTargetBadge ? (words[2] ?? '') : (words[2] ?? '').slice(0, 20);
-
-    if (this.layoutName === 'Визитки') {
-      if (!firstName) {
-        return [surname];
-      }
-
-      if (!patronymic) {
-        return [surname, firstName];
-      }
-
-      const secondLine = `${firstName} ${patronymic}`;
-
-      if (secondLine.length <= 23) {
-        return [surname, secondLine];
-      }
-
-      return [surname, `${firstName[0]}. ${patronymic[0]}.`];
-    }
 
     if (this.layoutName === 'Бейджи' && this.template.id === 1) {
       return [
@@ -432,16 +420,6 @@ export class LayoutPreview implements AfterViewChecked {
     }
 
     return position;
-  }
-
-  public isShortFullName(fullName: string): boolean {
-    const words = fullName.trim().split(/\s+/);
-
-    if (words.length < 3) {
-        return false;
-    }
-
-    return `${words[1]} ${words[2]}`.length > 25;
   }
 
   public get cityField(): TextField | undefined {
@@ -660,28 +638,31 @@ export class LayoutPreview implements AfterViewChecked {
 
     if (!element || !field) return;
 
-    const isTargetBadge =
-      this.layoutName === 'Бейджи' &&
-      this.template.id === 1;
+    const isBusinessCard = this.layoutName === 'Визитки';
+    const isTargetBadge = this.layoutName === 'Бейджи' && this.template.id === 1;
 
-    if (!isTargetBadge) {
+    if (!isBusinessCard && !isTargetBadge) {
+      this.lastFullNameMeasurement = undefined;
       element.style.fontSize = `${field.fontSize}px`;
       return;
     }
 
     const key = [
+      this.layoutName,
+      this.template.id,
       this.fullName,
       field.width,
       field.fontSize,
       field.fontWeight
     ].join('|');
 
-    if (key === this.lastFullNameMeasureKey) return;
+    const lastMeasurement = this.lastFullNameMeasurement;
+    if (lastMeasurement?.element === element && lastMeasurement.key === key) return;
 
-    this.lastFullNameMeasureKey = key;
+    this.lastFullNameMeasurement = { element, key };
 
     let fontSize = field.fontSize;
-    const minFontSize = 7;
+    const minFontSize = isBusinessCard ? 1 : 7;
     const step = 1;
 
     element.style.fontSize = `${fontSize}px`;
@@ -695,6 +676,17 @@ export class LayoutPreview implements AfterViewChecked {
     while (!fits() && fontSize > minFontSize) {
       fontSize = Math.max(minFontSize, fontSize - step);
       element.style.fontSize = `${fontSize}px`;
+    }
+
+    const fonts = element.ownerDocument.fonts;
+    if (isBusinessCard && fonts?.status === 'loading' && fonts.ready !== this.fullNameFontsReady) {
+      this.fullNameFontsReady = fonts.ready;
+      void this.fullNameFontsReady.then(() => {
+        if (this.layoutName === 'Визитки' && this.fullNameBlock?.nativeElement.isConnected) {
+          this.lastFullNameMeasurement = undefined;
+          this.adjustFullNameFontSize();
+        }
+      });
     }
   }
 }

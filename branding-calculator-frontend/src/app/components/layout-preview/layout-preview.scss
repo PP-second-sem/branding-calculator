@@ -51,15 +51,6 @@
         transform: translateX(var(--full-name-continuation-offset));
     }
 
-    &__full-name-line--short {
-        transform: none;
-        text-align: center;
-    }
-
-    &__full-name-line--centered {
-        text-align: center;
-    }
-
     &__full-name-line--badge-centered {
         display: block;
         width: 100%;
@@ -88,8 +79,11 @@
         overflow-wrap: anywhere;
     }
 
-    &__full-name--business-card-centered {
+    &__full-name--business-card {
         white-space: nowrap;
+    }
+
+    &__full-name--business-card-centered {
         text-align: center;
     }
 

@@ -81,17 +81,7 @@
                 [class.layout-preview__full-name-line--business-card-first-centered]="
                     i === 0 && layoutName === 'Визитки' && template.id === 4
                 "
-                [class.layout-preview__full-name-line--short]="
-                    i === 1 &&
-                    isShortFullName(fullName) &&
-                    layoutName === 'Визитки' &&
-                    template.id === 4
-                "
                 [style.--full-name-continuation-offset.px]="template.fullNameContinuationOffset ?? 0"
-                
-                [class.layout-preview__full-name-line--centered]="
-                    i === 1 && layoutName === 'Визитки' && template.id === 4 && isShortFullName(fullName)
-                "
                 [class.layout-preview__full-name-line--badge-centered]="
                     layoutName === 'Бейджи' && template.splitPatronymic === true
                 "
