@@ -235,7 +235,7 @@ export const layouts: Layout[] = [
           type: 'fullName',
           x: 359,
           y: 75,
-          width: 500,
+          width: 340,
           fontSize: 22,
           fontWeight: 700
         },
