@@ -589,7 +589,8 @@ export class LayoutPreview implements AfterViewChecked {
     }
 
     if (startDate.month === endDate.month) {
-      return `${startDate.day}-${endDate.day}\n${startDate.monthName}`;
+      const monthSeparator = [2, 3].includes(this.template.id) ? ' ' : '\n';
+      return `${startDate.day}-${endDate.day}${monthSeparator}${startDate.monthName}`;
     }
 
     return `${startDate.day} ${startDate.monthName}\n${endDate.day} ${endDate.monthName}`;
