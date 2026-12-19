@@ -84,9 +84,8 @@ export class DataTabs {
     this.eventDate = data.eventDate ?? '';
     this.eventTime = data.eventTime ?? '';
     this.eventAgeLimit = data.eventAgeLimit ?? '';
-    this.eventAdditionalInfo = data.eventAdditionalInfo ?? ''; 
-    
-    
+    this.eventAdditionalInfo = data.eventAdditionalInfo ?? '';
+    this.eventEndDate = data.eventEndDate ?? '';
 
     if (this.fullNameInput) {
       this.fullNameInput.value = data.fullName;

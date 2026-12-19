@@ -50,8 +50,13 @@ export class ConstructorPage {
   private readonly certificateWordings = new WeakMap<Template, CertificateWording>();
 
   constructor() {
-    this.ensureTemplateData(this.selectedTemplate);
-    this.loadTemplateData(this.selectedTemplate);
+    this.loadTemplateData(this.templateForData);
+  }
+
+  private get templateForData(): Template {
+    return this.selectedLayout.name === 'Афиши'
+      ? this.selectedLayout.templates[0]
+      : this.selectedTemplate;
   }
 
   private createTemplateData(): TemplateData {
@@ -124,8 +129,7 @@ export class ConstructorPage {
     this.selectedLayout = layout;
     this.selectedTemplate = layout.templates[0];
 
-    this.ensureTemplateData(this.selectedTemplate);
-    this.loadTemplateData(this.selectedTemplate);
+    this.loadTemplateData(this.templateForData);
 
     if (
       ['Бейджи', 'Сертификаты', 'Дипломы'].includes(layout.name) &&
@@ -153,6 +157,12 @@ export class ConstructorPage {
 
   public selectTemplate(template: Template): void {
     this.updateSelectedTemplateData();
+
+    if (this.selectedLayout.name === 'Афиши') {
+      this.selectedTemplate = template;
+      return;
+    }
+
     const currentData = {
       fullName: this.fullName,
       position: this.position,
@@ -197,9 +207,7 @@ export class ConstructorPage {
   }
 
   public updateSelectedTemplateData(): void {
-    this.ensureTemplateData(this.selectedTemplate);
-
-    this.selectedTemplate.data = {
+    this.templateForData.data = {
       fullName: this.fullName,
       position: this.position,
       phone: this.phone,
@@ -269,16 +277,18 @@ export class ConstructorPage {
   }
 
   public saveState(): void {
-    this.selectedTemplate.undoStack ??= [];
-    this.selectedTemplate.redoStack ??= [];
+    const template = this.templateForData;
+    template.undoStack ??= [];
+    template.redoStack ??= [];
 
-    this.selectedTemplate.undoStack.push(this.getCurrentState());
-    this.selectedTemplate.redoStack = [];
+    template.undoStack.push(this.getCurrentState());
+    template.redoStack = [];
   }
 
   public undo(): void {
-    const undoStack = this.selectedTemplate.undoStack ??= [];
-    const redoStack = this.selectedTemplate.redoStack ??= [];
+    const template = this.templateForData;
+    const undoStack = template.undoStack ??= [];
+    const redoStack = template.redoStack ??= [];
 
     if (undoStack.length === 0) {
       return;
@@ -296,8 +306,9 @@ export class ConstructorPage {
   }
 
   public redo(): void {
-    const undoStack = this.selectedTemplate.undoStack ??= [];
-    const redoStack = this.selectedTemplate.redoStack ??= [];
+    const template = this.templateForData;
+    const undoStack = template.undoStack ??= [];
+    const redoStack = template.redoStack ??= [];
 
     if (redoStack.length === 0) {
       return;
