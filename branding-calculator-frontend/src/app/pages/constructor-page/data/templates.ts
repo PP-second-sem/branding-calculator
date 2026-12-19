@@ -383,15 +383,15 @@ export const layouts: Layout[] = [
       ],
       qrCodes:[
         {
-          x: 713,
-          y: 270,
-          size: 75,
+          x: 674,
+          y: 363,
+          size: 73,
           labelFontSize: 9,
         },
         {
-          x: 713,
-          y: 380,
-          size: 75,
+          x: 769,
+          y: 363,
+          size: 73,
           labelFontSize: 9,
         }
       ],
