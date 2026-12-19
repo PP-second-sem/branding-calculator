@@ -1,8 +1,9 @@
-import { ConstructorState } from "./constructor-state.model";
+import type { ConstructorState } from "./constructor-state.model";
 
 import type { StoredQrCodes } from './qr-code.model';
 
 export type CertificateWording = 'awarded' | 'confirms';
+export type BadgeDateFormat = 'numeric' | 'text';
 
 export interface Template {
   id: number;
@@ -95,6 +96,7 @@ export interface TemplateData extends StoredQrCodes {
   recipientName?: string;
   certificateText?: string;
   date?: string;
+  badgeDateFormat?: BadgeDateFormat;
   city?: string;
   showAddress?: boolean;
   showPhone?: boolean;

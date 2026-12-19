@@ -589,7 +589,7 @@ export const layouts: Layout[] = [
             width: 80,
             fontSize: 7,
             fontWeight: 500,
-            color: 'rgba(231, 75, 31, 1)',
+            color: 'rgba(208, 17, 58, 1)',
           },
           {
             id: 'position',
@@ -599,7 +599,7 @@ export const layouts: Layout[] = [
             width: 95,
             fontSize: 7,
             fontWeight: 400,
-            color: 'rgba(231, 75, 31, 1)',
+            color: 'rgba(208, 17, 58, 1)',
           },
           {
             id: 'recipientName',
@@ -629,7 +629,7 @@ export const layouts: Layout[] = [
             width: 120,
             fontSize: 7,
             fontWeight: 400,
-            color: 'rgba(231, 75, 31, 1)',
+            color: 'rgba(208, 17, 58, 1)',
           },
         ],
       },

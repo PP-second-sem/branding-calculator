@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, signal, ViewChild } from '@angular/core';
 import { layouts } from './data/templates';
-import type { CertificateWording, Layout, Template, TemplateData } from '../../models/layout.model';
+import type { BadgeDateFormat, CertificateWording, Layout, Template, TemplateData } from '../../models/layout.model';
 import { TemplateList } from '../../components/template-list/template-list';
 import { DataTabs } from '../../components/data-tabs/data-tabs';
 import { LayoutPreview } from '../../components/layout-preview/layout-preview';
@@ -31,6 +31,7 @@ export class ConstructorPage {
   public address = '';
   public city = '';
   public date = '';
+  public badgeDateFormat?: BadgeDateFormat;
   public qrCodeEntries: QrCodeEntry[] = [];
   public selectedLayout: Layout = this.layouts[0];
   public selectedTemplate: Template = this.selectedLayout.templates[0];
@@ -105,6 +106,9 @@ export class ConstructorPage {
     this.address = data.address ?? '';
     this.city = data.city ?? '';
     this.date = data.date ?? '';
+    this.badgeDateFormat = this.date
+      ? data.badgeDateFormat ?? (this.date.includes(' ') ? 'text' : 'numeric')
+      : undefined;
     this.recipientName = data.recipientName ?? '';
     this.certificateText = data.certificateText ?? '';
     this.showPhone = data.showPhone ?? true;
@@ -172,6 +176,7 @@ export class ConstructorPage {
       address: this.address,
       city: this.city,
       date: this.date,
+      badgeDateFormat: this.badgeDateFormat,
       recipientName: this.recipientName,
       certificateText: this.certificateText,
       showPhone: this.showPhone,
@@ -216,6 +221,7 @@ export class ConstructorPage {
       address: this.address,
       city: this.city,
       date: this.date,
+      badgeDateFormat: this.badgeDateFormat,
       recipientName: this.recipientName,
       certificateText: this.certificateText, 
       showPhone: this.showPhone,
@@ -241,6 +247,8 @@ export class ConstructorPage {
       mobilePhone: this.mobilePhone,
       email: this.email,
       address: this.address,
+      date: this.date,
+      badgeDateFormat: this.badgeDateFormat,
       qrCodeEntries: this.qrCodeEntries,
       eventType: this.eventType,
       eventShortDescription: this.eventShortDescription,
@@ -261,6 +269,10 @@ export class ConstructorPage {
     this.mobilePhone = state.mobilePhone;
     this.email = state.email;
     this.address = state.address;
+    if (state.date !== undefined) {
+      this.date = state.date;
+      this.badgeDateFormat = state.badgeDateFormat;
+    }
     this.qrCodeEntries = readQrCodeEntries(state);
     this.eventType = state.eventType;
     this.eventShortDescription = state.eventShortDescription;
@@ -338,7 +350,6 @@ export class ConstructorPage {
       email: this.email,
       address: this.address,
       city: this.city,
-      date: this.date,
       recipientName: this.recipientName,
       certificateText: this.certificateText,
       qrCodeEntries: this.qrCodeEntries,
@@ -405,6 +416,13 @@ export class ConstructorPage {
       imageWidth, imageHeight, undefined, 'FAST',
     );
     pdf.save('layout.pdf');
+  }
+
+  public setBadgeDate(value: string, format: BadgeDateFormat): void {
+    this.saveState();
+    this.date = value;
+    this.badgeDateFormat = value ? format : undefined;
+    this.updateSelectedTemplateData();
   }
 
   public setEventEndDate(value: string): void {

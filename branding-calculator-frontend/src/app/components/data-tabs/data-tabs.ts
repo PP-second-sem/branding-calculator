@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Placeholder } from '../placeholder/placeholder';
 import { FormsModule } from '@angular/forms';
 import { ViewChild } from '@angular/core';
-import type { CertificateWording, TemplateData } from '../../models/layout.model';
+import type { BadgeDateFormat, CertificateWording, TemplateData } from '../../models/layout.model';
 import type { QrCodeEntry } from '../../models/qr-code.model';
 
 @Component({
@@ -21,7 +21,6 @@ export class DataTabs {
   public email = '';
   public address = '';
   public city = '';
-  public date = '';
   public recipientName = '';
   public certificateText = '';
   public eventType = '';
@@ -34,7 +33,9 @@ export class DataTabs {
   public eventAdditionalInfo = '';
 
   @Output() cityChange = new EventEmitter<string>();
-  @Output() dateChange = new EventEmitter<string>();
+  @Input() date = '';
+  @Input() badgeDateFormat?: BadgeDateFormat;
+  @Output() dateChange = new EventEmitter<{ value: string; format: BadgeDateFormat }>();
   @ViewChild('fullNameInput') fullNameInput?: Placeholder;
   @Input() layoutName = '';
   @Input() qrCodeEntries: QrCodeEntry[] = [];
@@ -74,7 +75,6 @@ export class DataTabs {
     this.email = data.email ?? '';
     this.address = data.address ?? '';
     this.city = data.city ?? '';
-    this.date = data.date ?? '';
     this.recipientName = data.recipientName ?? '';
     this.certificateText = data.certificateText ?? ''; 
     this.eventType = data.eventType ?? '';
@@ -162,11 +162,6 @@ export class DataTabs {
   public setCity(value: string): void {
     this.city = value;
     this.cityChange.emit(value);
-  }
-
-  public setDate(value: string): void {
-    this.date = value;
-    this.dateChange.emit(value);
   }
 
   public setRecipientName(value: string): void {

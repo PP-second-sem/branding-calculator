@@ -53,6 +53,57 @@ describe('ConstructorPage', () => {
     expect(component.selectedTemplate).toBe(selected);
   });
 
+  it('uses one badge date format at a time and restores it from edit history', () => {
+    const screen: HTMLElement = fixture.nativeElement;
+    component.layouts = structuredClone(component.layouts);
+    fixture.detectChanges();
+
+    screen.querySelector('img[src="badgeIcon.svg"]')!.closest('button')!.click();
+    fixture.detectChanges();
+    const tabs = Array.from(screen.querySelectorAll<HTMLButtonElement>('.data-tabs__tab'));
+    tabs.find(button => button.textContent.trim() === 'Место и дата')!.click();
+    fixture.detectChanges();
+
+    const numeric = screen.querySelector<HTMLInputElement>('input[placeholder="01.02.2002"]')!;
+    const text = screen.querySelector<HTMLInputElement>('input[placeholder="01 февраля 2002"]')!;
+    const preview = screen.querySelector('.layout-preview__date')!;
+    const enter = (input: HTMLInputElement, value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+
+    expect(numeric.disabled).toBe(false);
+    expect(text.disabled).toBe(false);
+
+    enter(numeric, '0');
+    expect(text.disabled).toBe(true);
+    enter(numeric, '01.02.2002');
+    expect(preview.textContent?.trim()).toBe('01.02.2002');
+
+    enter(numeric, '');
+    expect(text.disabled).toBe(false);
+    enter(text, '01');
+    expect(numeric.disabled).toBe(true);
+    enter(text, '01 февраля 2002');
+    expect(preview.textContent?.trim()).toBe('01 февраля 2002');
+
+    const [undo, redo] = screen.querySelectorAll<HTMLButtonElement>('.constructor__action-button');
+    undo.click();
+    fixture.detectChanges();
+    expect(text.value).toBe('01');
+    expect(numeric.disabled).toBe(true);
+
+    redo.click();
+    fixture.detectChanges();
+    expect(text.value).toBe('01 февраля 2002');
+    expect(numeric.disabled).toBe(true);
+
+    enter(text, '');
+    expect(numeric.disabled).toBe(false);
+    expect(preview.textContent?.trim()).toBe('');
+  });
+
   it('keeps poster dates and their edit history when changing templates', () => {
     const screen: HTMLElement = fixture.nativeElement;
     component.layouts = structuredClone(component.layouts);
