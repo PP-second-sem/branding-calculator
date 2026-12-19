@@ -91,7 +91,7 @@
                     i === 1 && layoutName === 'Визитки' && template.id === 4
                 "
             >
-                {{ name }}
+                {{ layoutName === 'Бейджи' ? (name | uppercase) : name }}
             </div>
         </div>
 
