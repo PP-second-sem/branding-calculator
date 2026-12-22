@@ -1,3 +1,4 @@
+import type { BadgeDateFormat } from './layout.model';
 import type { StoredQrCodes } from './qr-code.model';
 
 export interface ConstructorState extends StoredQrCodes {
@@ -7,6 +8,8 @@ export interface ConstructorState extends StoredQrCodes {
     mobilePhone: string;
     email: string;
     address: string;
+    date?: string;
+    badgeDateFormat?: BadgeDateFormat;
     eventType: string;
     eventShortDescription: string;
     eventDescription: string;

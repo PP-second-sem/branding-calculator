@@ -5,6 +5,15 @@
     &__fields {
         display: flex;
         gap: 12px;
+
+        &--badge {
+            flex-wrap: wrap;
+
+            app-placeholder {
+                flex: 1 1 160px;
+                min-width: 0;
+            }
+        }
     }
 
     &__tab {

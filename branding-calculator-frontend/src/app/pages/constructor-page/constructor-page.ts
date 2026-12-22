@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, signal, ViewChild } from '@angular/core';
 import { layouts } from './data/templates';
-import type { CertificateWording, Layout, Template, TemplateData } from '../../models/layout.model';
+import type { BadgeDateFormat, CertificateWording, Layout, Template, TemplateData } from '../../models/layout.model';
 import { TemplateList } from '../../components/template-list/template-list';
 import { DataTabs } from '../../components/data-tabs/data-tabs';
 import { LayoutPreview } from '../../components/layout-preview/layout-preview';
@@ -31,6 +31,7 @@ export class ConstructorPage {
   public address = '';
   public city = '';
   public date = '';
+  public badgeDateFormat?: BadgeDateFormat;
   public qrCodeEntries: QrCodeEntry[] = [];
   public selectedLayout: Layout = this.layouts[0];
   public selectedTemplate: Template = this.selectedLayout.templates[0];
@@ -50,8 +51,13 @@ export class ConstructorPage {
   private readonly certificateWordings = new WeakMap<Template, CertificateWording>();
 
   constructor() {
-    this.ensureTemplateData(this.selectedTemplate);
-    this.loadTemplateData(this.selectedTemplate);
+    this.loadTemplateData(this.templateForData);
+  }
+
+  private get templateForData(): Template {
+    return this.selectedLayout.name === 'Афиши'
+      ? this.selectedLayout.templates[0]
+      : this.selectedTemplate;
   }
 
   private createTemplateData(): TemplateData {
@@ -100,6 +106,9 @@ export class ConstructorPage {
     this.address = data.address ?? '';
     this.city = data.city ?? '';
     this.date = data.date ?? '';
+    this.badgeDateFormat = this.date
+      ? data.badgeDateFormat ?? (this.date.includes(' ') ? 'text' : 'numeric')
+      : undefined;
     this.recipientName = data.recipientName ?? '';
     this.certificateText = data.certificateText ?? '';
     this.showPhone = data.showPhone ?? true;
@@ -124,8 +133,7 @@ export class ConstructorPage {
     this.selectedLayout = layout;
     this.selectedTemplate = layout.templates[0];
 
-    this.ensureTemplateData(this.selectedTemplate);
-    this.loadTemplateData(this.selectedTemplate);
+    this.loadTemplateData(this.templateForData);
 
     if (
       ['Бейджи', 'Сертификаты', 'Дипломы'].includes(layout.name) &&
@@ -153,6 +161,12 @@ export class ConstructorPage {
 
   public selectTemplate(template: Template): void {
     this.updateSelectedTemplateData();
+
+    if (this.selectedLayout.name === 'Афиши') {
+      this.selectedTemplate = template;
+      return;
+    }
+
     const currentData = {
       fullName: this.fullName,
       position: this.position,
@@ -162,6 +176,7 @@ export class ConstructorPage {
       address: this.address,
       city: this.city,
       date: this.date,
+      badgeDateFormat: this.badgeDateFormat,
       recipientName: this.recipientName,
       certificateText: this.certificateText,
       showPhone: this.showPhone,
@@ -197,9 +212,7 @@ export class ConstructorPage {
   }
 
   public updateSelectedTemplateData(): void {
-    this.ensureTemplateData(this.selectedTemplate);
-
-    this.selectedTemplate.data = {
+    this.templateForData.data = {
       fullName: this.fullName,
       position: this.position,
       phone: this.phone,
@@ -208,6 +221,7 @@ export class ConstructorPage {
       address: this.address,
       city: this.city,
       date: this.date,
+      badgeDateFormat: this.badgeDateFormat,
       recipientName: this.recipientName,
       certificateText: this.certificateText, 
       showPhone: this.showPhone,
@@ -233,6 +247,8 @@ export class ConstructorPage {
       mobilePhone: this.mobilePhone,
       email: this.email,
       address: this.address,
+      date: this.date,
+      badgeDateFormat: this.badgeDateFormat,
       qrCodeEntries: this.qrCodeEntries,
       eventType: this.eventType,
       eventShortDescription: this.eventShortDescription,
@@ -253,6 +269,10 @@ export class ConstructorPage {
     this.mobilePhone = state.mobilePhone;
     this.email = state.email;
     this.address = state.address;
+    if (state.date !== undefined) {
+      this.date = state.date;
+      this.badgeDateFormat = state.badgeDateFormat;
+    }
     this.qrCodeEntries = readQrCodeEntries(state);
     this.eventType = state.eventType;
     this.eventShortDescription = state.eventShortDescription;
@@ -269,16 +289,18 @@ export class ConstructorPage {
   }
 
   public saveState(): void {
-    this.selectedTemplate.undoStack ??= [];
-    this.selectedTemplate.redoStack ??= [];
+    const template = this.templateForData;
+    template.undoStack ??= [];
+    template.redoStack ??= [];
 
-    this.selectedTemplate.undoStack.push(this.getCurrentState());
-    this.selectedTemplate.redoStack = [];
+    template.undoStack.push(this.getCurrentState());
+    template.redoStack = [];
   }
 
   public undo(): void {
-    const undoStack = this.selectedTemplate.undoStack ??= [];
-    const redoStack = this.selectedTemplate.redoStack ??= [];
+    const template = this.templateForData;
+    const undoStack = template.undoStack ??= [];
+    const redoStack = template.redoStack ??= [];
 
     if (undoStack.length === 0) {
       return;
@@ -296,8 +318,9 @@ export class ConstructorPage {
   }
 
   public redo(): void {
-    const undoStack = this.selectedTemplate.undoStack ??= [];
-    const redoStack = this.selectedTemplate.redoStack ??= [];
+    const template = this.templateForData;
+    const undoStack = template.undoStack ??= [];
+    const redoStack = template.redoStack ??= [];
 
     if (redoStack.length === 0) {
       return;
@@ -327,7 +350,6 @@ export class ConstructorPage {
       email: this.email,
       address: this.address,
       city: this.city,
-      date: this.date,
       recipientName: this.recipientName,
       certificateText: this.certificateText,
       qrCodeEntries: this.qrCodeEntries,
@@ -394,6 +416,13 @@ export class ConstructorPage {
       imageWidth, imageHeight, undefined, 'FAST',
     );
     pdf.save('layout.pdf');
+  }
+
+  public setBadgeDate(value: string, format: BadgeDateFormat): void {
+    this.saveState();
+    this.date = value;
+    this.badgeDateFormat = value ? format : undefined;
+    this.updateSelectedTemplateData();
   }
 
   public setEventEndDate(value: string): void {

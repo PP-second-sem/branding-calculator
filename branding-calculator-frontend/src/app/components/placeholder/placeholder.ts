@@ -1,5 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import type { BadgeDateFormat } from '../../models/layout.model';
 import { formatAddress } from './address-format';
+
+const months = [
+  'января', 'февраля', 'марта', 'апреля',
+  'мая', 'июня', 'июля', 'августа',
+  'сентября', 'октября', 'ноября', 'декабря',
+];
 
 @Component({
   selector: 'app-placeholder',
@@ -13,6 +20,8 @@ export class Placeholder{
   @Input() underlinePlaceholder = false;
   @Input() maxlength?: number;
   @Input() value = '';
+  @Input() disabled = false;
+  @Input() badgeDateFormat?: BadgeDateFormat;
   @Output() valueChange = new EventEmitter<string>();
   @Input() phoneFormat = false;
   @Input() addressFormat = false;
@@ -50,6 +59,14 @@ export class Placeholder{
   public onInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     let value = input.value;
+
+    if (this.badgeDateFormat) {
+      const isDeletion = (event as InputEvent).inputType?.startsWith('delete');
+      if (value === this.value || (!isDeletion && !this.isBadgeDateInput(value, this.badgeDateFormat))) {
+        input.value = this.value;
+        return;
+      }
+    }
 
     
     if (this.phoneFormat) {
@@ -122,6 +139,32 @@ export class Placeholder{
     input.value = value;
     this.valueChange.emit(value);
   }
+
+  private isBadgeDateInput(value: string, format: BadgeDateFormat): boolean {
+    if (value === '') {
+      return true;
+    }
+
+    if (format === 'numeric') {
+      return /^\d{1,2}(?:\.(?:\d{1,2}(?:\.\d{0,4})?)?)?$/.test(value);
+    }
+
+    const match = /^\d{1,2}(?: ([а-яё]*)(?: (\d{0,4}))?)?$/i.exec(value);
+    if (!match) {
+      return false;
+    }
+
+    const [, month, year] = match;
+    if (month === undefined) {
+      return true;
+    }
+
+    const name = month.toLowerCase();
+    return year === undefined
+      ? months.some(monthName => monthName.startsWith(name))
+      : months.includes(name);
+  }
+
   private formatPosterDate(value: string): string | undefined {
     if (value === '') {
       return value;
@@ -133,11 +176,6 @@ export class Placeholder{
     }
 
     const [, day, monthDigits, monthText] = match;
-    const months = [
-      'января', 'февраля', 'марта', 'апреля',
-      'мая', 'июня', 'июля', 'августа',
-      'сентября', 'октября', 'ноября', 'декабря',
-    ];
 
     if (monthText !== undefined && !months.some(month => month.startsWith(monthText.toLowerCase()))) {
       return undefined;

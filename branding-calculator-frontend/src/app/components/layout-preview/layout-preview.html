@@ -91,7 +91,7 @@
                     i === 1 && layoutName === 'Визитки' && template.id === 4
                 "
             >
-                {{ name }}
+                {{ layoutName === 'Бейджи' ? (name | uppercase) : name }}
             </div>
         </div>
 
@@ -407,10 +407,7 @@
         <div
             *ngIf="eventAdditionalInfoField"
             class="layout-preview__event-additional-info"
-            [class.layout-preview__event-additional-info--right]="
-                layoutName === 'Афиши' &&
-                [1, 4, 5].includes(template.id)
-            "
+            [class.layout-preview__event-additional-info--right]="layoutName === 'Афиши'"
             [style.left.px]="eventAdditionalInfoField.x"
             [style.top.px]="eventAdditionalInfoField.y"
             [style.width.px]="eventAdditionalInfoField.width"

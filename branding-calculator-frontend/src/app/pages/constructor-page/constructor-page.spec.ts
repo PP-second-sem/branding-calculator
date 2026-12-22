@@ -52,4 +52,100 @@ describe('ConstructorPage', () => {
     expect(preview.getAttribute('src')).toBe('certificate_1.svg');
     expect(component.selectedTemplate).toBe(selected);
   });
+
+  it('uses one badge date format at a time and restores it from edit history', () => {
+    const screen: HTMLElement = fixture.nativeElement;
+    component.layouts = structuredClone(component.layouts);
+    fixture.detectChanges();
+
+    screen.querySelector('img[src="badgeIcon.svg"]')!.closest('button')!.click();
+    fixture.detectChanges();
+    const tabs = Array.from(screen.querySelectorAll<HTMLButtonElement>('.data-tabs__tab'));
+    tabs.find(button => button.textContent.trim() === 'Место и дата')!.click();
+    fixture.detectChanges();
+
+    const numeric = screen.querySelector<HTMLInputElement>('input[placeholder="01.02.2002"]')!;
+    const text = screen.querySelector<HTMLInputElement>('input[placeholder="01 февраля 2002"]')!;
+    const preview = screen.querySelector('.layout-preview__date')!;
+    const enter = (input: HTMLInputElement, value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+
+    expect(numeric.disabled).toBe(false);
+    expect(text.disabled).toBe(false);
+
+    enter(numeric, '0');
+    expect(text.disabled).toBe(true);
+    enter(numeric, '01.02.2002');
+    expect(preview.textContent?.trim()).toBe('01.02.2002');
+
+    enter(numeric, '');
+    expect(text.disabled).toBe(false);
+    enter(text, '01');
+    expect(numeric.disabled).toBe(true);
+    enter(text, '01 февраля 2002');
+    expect(preview.textContent?.trim()).toBe('01 февраля 2002');
+
+    const [undo, redo] = screen.querySelectorAll<HTMLButtonElement>('.constructor__action-button');
+    undo.click();
+    fixture.detectChanges();
+    expect(text.value).toBe('01');
+    expect(numeric.disabled).toBe(true);
+
+    redo.click();
+    fixture.detectChanges();
+    expect(text.value).toBe('01 февраля 2002');
+    expect(numeric.disabled).toBe(true);
+
+    enter(text, '');
+    expect(numeric.disabled).toBe(false);
+    expect(preview.textContent?.trim()).toBe('');
+  });
+
+  it('keeps poster dates and their edit history when changing templates', () => {
+    const screen: HTMLElement = fixture.nativeElement;
+    component.layouts = structuredClone(component.layouts);
+    fixture.detectChanges();
+
+    const posterCategory = screen.querySelector<HTMLImageElement>('img[src="posterIcon.svg"]')!;
+    posterCategory.closest('button')!.click();
+    fixture.detectChanges();
+
+    const tabs = Array.from(screen.querySelectorAll<HTMLButtonElement>('.data-tabs__tab'));
+    tabs.find(button => button.textContent.trim() === 'Место и время')!.click();
+    fixture.detectChanges();
+
+    const templates = screen.querySelectorAll<HTMLButtonElement>('.template-list__item');
+    const endDate = () => screen.querySelector<HTMLInputElement>('input[placeholder="27.09"]')!;
+    const enterEndDate = (value: string) => {
+      const input = endDate();
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+
+    enterEndDate('24.09');
+    templates[1].click();
+    fixture.detectChanges();
+    expect(endDate().value).toBe('24 сентября');
+
+    enterEndDate('30.09');
+    templates[0].click();
+    fixture.detectChanges();
+    expect(endDate().value).toBe('30 сентября');
+    expect(screen.querySelector('.layout-preview__event-date')!.textContent).toContain('30 сентября');
+
+    const [undoButton, redoButton] = screen.querySelectorAll<HTMLButtonElement>('.constructor__action-button');
+    undoButton.click();
+    fixture.detectChanges();
+    expect(endDate().value).toBe('24 сентября');
+
+    templates[2].click();
+    fixture.detectChanges();
+    redoButton.click();
+    fixture.detectChanges();
+    expect(endDate().value).toBe('30 сентября');
+  });
 });

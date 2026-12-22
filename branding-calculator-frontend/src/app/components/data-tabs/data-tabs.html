@@ -116,11 +116,11 @@
     </ng-container>
 
     <ng-container *ngIf="activeTab === 'contacts' && (layoutName === 'Бейджи' || layoutName === 'Сертификаты' || layoutName === 'Дипломы')">
-        <div class="data-tabs__fields">
+        <div class="data-tabs__fields" [class.data-tabs__fields--badge]="layoutName === 'Бейджи'">
             <app-placeholder
                 *ngIf="layoutName !== 'Бейджи'"
                 label="Место и дата"
-                placeholder="Салехард"
+                placeholder="г. Салехард, 2026"
                 [value]="city"
                 (valueChange)="setCity($event)"
             ></app-placeholder>
@@ -136,12 +136,22 @@
 
             <app-placeholder
                 *ngIf="layoutName === 'Бейджи'"
-                label="Дата"
-                placeholder="24.09"
-                [posterDateFormat]="true"
-                [maxlength]="11"
-                [value]="date"
-                (valueChange)="setDate($event)"
+                label="Дата цифрами"
+                placeholder="01.02.2002"
+                badgeDateFormat="numeric"
+                [value]="badgeDateFormat === 'numeric' ? date : ''"
+                [disabled]="badgeDateFormat === 'text'"
+                (valueChange)="dateChange.emit({ value: $event, format: 'numeric' })"
+            ></app-placeholder>
+
+            <app-placeholder
+                *ngIf="layoutName === 'Бейджи'"
+                label="Дата с названием месяца"
+                placeholder="01 февраля 2002"
+                badgeDateFormat="text"
+                [value]="badgeDateFormat === 'text' ? date : ''"
+                [disabled]="badgeDateFormat === 'numeric'"
+                (valueChange)="dateChange.emit({ value: $event, format: 'text' })"
             ></app-placeholder>
         </div>
     </ng-container>
