@@ -143,6 +143,46 @@
         hyphens: manual;
     }
 
+    &__badge-details {
+        position: absolute;
+        inset-inline: 0;
+        display: flex;
+        flex-wrap: wrap;
+        row-gap: 3px;
+        container-type: inline-size;
+
+        > .layout-preview__city {
+            position: static;
+            flex: 0 0 auto;
+            margin-left: var(--city-offset);
+            min-width: calc(var(--date-offset) - var(--city-offset));
+            max-width: calc(100% - var(--city-offset) - 16px);
+
+            span {
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        > .layout-preview__date {
+            position: static;
+            flex: 1 0 calc(100% - var(--date-offset));
+            min-width: 0;
+            container: badge-date / inline-size;
+
+            > span {
+                display: block;
+                padding-right: 16px;
+
+                // The date takes the full preview width after wrapping.
+                @container badge-date (width >= 100cqw) {
+                    padding-inline: 16px;
+                    text-align: center;
+                }
+            }
+        }
+    }
+
     &__position--badge-long-name {
         transform: translateY(15px);
     }

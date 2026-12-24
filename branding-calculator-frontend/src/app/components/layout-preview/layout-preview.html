@@ -231,29 +231,37 @@
             </ng-template>
         </div>
 
-        <div *ngIf="cityField"
-            class="layout-preview__city"
-            [class.layout-preview__city--centered]="layoutName === 'Дипломы'"
-            [style.left.px]="cityField.x"
-            [style.top.px]="cityField.y"
-            [style.width.px]="cityField.width"
-            [style.fontSize.px]="cityField.fontSize"
-            [style.fontWeight]="cityField.fontWeight"
-            [style.color]="cityField.color"
+        @let wrapBadgeDate = layoutName === 'Бейджи' && template.id === 2;
+        <div
+            [class.layout-preview__badge-details]="wrapBadgeDate"
+            [style.--city-offset.px]="wrapBadgeDate ? cityField?.x : null"
+            [style.top.px]="wrapBadgeDate ? cityField?.y : null"
+            [style.--date-offset.px]="wrapBadgeDate ? dateField?.x : null"
         >
-            <span #cityText>{{ city.replace('г. ', 'г.\u00A0') }}</span>
-        </div>
+            <div *ngIf="cityField"
+                class="layout-preview__city"
+                [class.layout-preview__city--centered]="layoutName === 'Дипломы'"
+                [style.left.px]="cityField.x"
+                [style.top.px]="cityField.y"
+                [style.width.px]="wrapBadgeDate ? null : cityField.width"
+                [style.fontSize.px]="cityField.fontSize"
+                [style.fontWeight]="cityField.fontWeight"
+                [style.color]="cityField.color"
+            >
+                <span #cityText>{{ city.replace('г. ', 'г.\u00A0') }}</span>
+            </div>
 
-        <div *ngIf="dateField"
-            class="layout-preview__date"
-            [style.left.px]="getDateLeft()"
-            [style.top.px]="dateField.y"
-            [style.width.px]="dateField.width"
-            [style.fontSize.px]="dateField.fontSize"
-            [style.fontWeight]="dateField.fontWeight"
-            [style.color]="dateField.color"
-        >
-            {{ date }}
+            <div *ngIf="dateField"
+                class="layout-preview__date"
+                [style.left.px]="getDateLeft()"
+                [style.top.px]="dateField.y"
+                [style.width.px]="wrapBadgeDate ? null : dateField.width"
+                [style.fontSize.px]="dateField.fontSize"
+                [style.fontWeight]="dateField.fontWeight"
+                [style.color]="dateField.color"
+            >
+                <span>{{ date }}</span>
+            </div>
         </div>
 
         <div
