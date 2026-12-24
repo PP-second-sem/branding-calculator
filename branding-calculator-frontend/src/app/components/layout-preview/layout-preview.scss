@@ -41,6 +41,28 @@
         color: rgba(34, 37, 47, 1);
     }
 
+    &__address-text {
+        position: relative;
+        overflow-wrap: break-word;
+        line-height: 1.25;
+
+        > span {
+            display: block;
+            max-height: var(--address-height);
+            box-sizing: border-box;
+            padding-bottom: 2px;
+            overflow: hidden;
+        }
+
+        &--wide {
+            line-height: calc(1em + 1px);
+        }
+
+        &--break-all {
+            word-break: break-all;
+        }
+    }
+
     &__address-line {
         &--continuation {
             transform: translateX(var(--address-continuation-offset));

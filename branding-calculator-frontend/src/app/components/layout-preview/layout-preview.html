@@ -118,7 +118,7 @@
         </div>
 
         <img
-            *ngIf="showAddress && address.trim() && addressIcon"
+            *ngIf="!template.addressLayout && showAddress && address.trim() && addressIcon"
             class="layout-preview__icon"
             [src]="addressIcon.src"
             [style.left.px]="addressIcon.x"
@@ -306,13 +306,30 @@
             [style.width.px]="addressField?.width"
             [style.--address-continuation-offset.px]="template.addressContinuationOffset ?? 0"
         >
-            <div *ngFor="let line of formatAddress(address); let i = index"
-                class="layout-preview__address-line"
-                [class.layout-preview__address-line--continuation]="
-                i > 0 && template.addressContinuationOffset !== undefined
-            ">
-                {{ line }}
-            </div>
+            @if (template.addressLayout && addressField; as field) {
+                <div #addressBlock class="layout-preview__address-text">
+                    <span>{{ formatBusinessCardAddress() }}</span>
+                    @if (address.trim() && addressIcon; as icon) {
+                        <img
+                            class="layout-preview__icon"
+                            [src]="icon.src"
+                            [style.left.px]="(icon.x ?? field.x) - field.x"
+                            [style.top.px]="(icon.y ?? field.y) - field.y"
+                            [style.width.px]="icon.width"
+                            [style.height.px]="icon.height"
+                            alt=""
+                        >
+                    }
+                </div>
+            } @else {
+                <div *ngFor="let line of formatAddress(address); let i = index"
+                    class="layout-preview__address-line"
+                    [class.layout-preview__address-line--continuation]="
+                    i > 0 && template.addressContinuationOffset !== undefined
+                ">
+                    {{ line }}
+                </div>
+            }
         </div>
 
         <div

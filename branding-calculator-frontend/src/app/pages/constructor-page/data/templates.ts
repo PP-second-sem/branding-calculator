@@ -110,6 +110,7 @@ export const layouts: Layout[] = [
         id: 1,
         preview: 'business_card_1.svg',
         filledPreview: 'filled_business_card_1.svg',
+        addressLayout: { bottom: 464, height: 158, expandedWidth: 320, expandedOffsetX: -20 },
         icons: {
           phone: {
             src: 'business_card_1_phone.svg',
@@ -218,6 +219,7 @@ export const layouts: Layout[] = [
       id: 2,
       preview: 'business_card_2.svg',
       filledPreview: 'filled_business_card_2.svg',
+      addressLayout: { bottom: 466, height: 128, expandedWidth: 356 },
       icons: {
         phone: {
           label: {
@@ -314,6 +316,7 @@ export const layouts: Layout[] = [
       id: 3,
       preview: 'business_card_3.svg',
       filledPreview: 'filled_business_card_3.svg',
+      addressLayout: { bottom: 477, height: 158, expandedWidth: 384 },
       icons: {
         phone: {
           label: {

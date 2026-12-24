@@ -21,6 +21,12 @@ export interface Template {
     labelFontSize: number;
   }[];
   addressContinuationOffset?: number;
+  addressLayout?: {
+    bottom: number;
+    height: number;
+    expandedWidth: number;
+    expandedOffsetX?: number;
+  };
   fullNameContinuationOffset?: number;
   splitPatronymic?: boolean;
   data?: TemplateData;

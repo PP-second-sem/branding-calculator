@@ -66,6 +66,13 @@ export class LayoutPreview implements AfterViewChecked {
   private lastEventTitleMeasurement?: { element: HTMLElement; key: string };
   private eventTitleFontsReady?: Promise<FontFaceSet>;
 
+  @ViewChild('addressBlock') private addressBlock?: ElementRef<HTMLElement>;
+  private lastAddressMeasurement?: {
+    element: HTMLElement;
+    value: string;
+    layout: NonNullable<Template['addressLayout']>;
+  };
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['certificateText']) {
         this.updateDiplomaText();
@@ -184,6 +191,7 @@ export class LayoutPreview implements AfterViewChecked {
     this.adjustFullNameFontSize();
     this.adjustRecipientNameFontSize();
     this.adjustEventTitleFontSize();
+    this.adjustAddressPosition();
   }
 
 
@@ -278,6 +286,10 @@ export class LayoutPreview implements AfterViewChecked {
 
   public get addressIcon() {
     return this.template.icons?.address;
+  }
+
+  public formatBusinessCardAddress(): string {
+    return this.address.replace(/(^|[\s,(])((?:г|ул|д|к|кв|стр|помещ|оф|мкр|наб|просп)\.)\s+(?=\S)/gi, '$1$2\u00a0');
   }
 
   public formatAddress(address: string): string[] {
@@ -626,6 +638,50 @@ export class LayoutPreview implements AfterViewChecked {
         if (this.eventTitleBlock?.nativeElement.isConnected) {
           this.lastEventTitleMeasurement = undefined;
           this.adjustEventTitleFontSize();
+        }
+      });
+    }
+  }
+
+  private adjustAddressPosition(): void {
+    const element = this.addressBlock?.nativeElement;
+    const text = element?.firstElementChild;
+    const field = this.addressField;
+    const layout = this.template.addressLayout;
+    if (!element || !text || !field || !layout) return;
+
+    const lastMeasurement = this.lastAddressMeasurement;
+    if (lastMeasurement?.element === element && lastMeasurement.value === this.address &&
+        lastMeasurement.layout === layout) return;
+
+    const measurement = { element, value: this.address, layout };
+    this.lastAddressMeasurement = measurement;
+    const positionAddress = () => {
+      const wideClass = 'layout-preview__address-text--wide';
+      const breakClass = 'layout-preview__address-text--break-all';
+
+      element.classList.remove(wideClass, breakClass);
+      element.style.removeProperty('width');
+      element.style.removeProperty('left');
+      element.style.setProperty('--address-height', `${layout.height}px`);
+
+      if (text.scrollHeight > text.clientHeight) {
+        element.classList.add(wideClass);
+        element.style.width = `${layout.expandedWidth}px`;
+        element.style.left = `${layout.expandedOffsetX ?? 0}px`;
+
+        element.classList.toggle(breakClass, text.scrollHeight > text.clientHeight);
+      }
+      element.style.top = `${Math.min(0, layout.bottom - field.y - text.clientHeight)}px`;
+    };
+
+    positionAddress();
+
+    const fonts = element.ownerDocument.fonts;
+    if (fonts?.status === 'loading') {
+      void fonts.ready.then(() => {
+        if (element.isConnected && this.lastAddressMeasurement === measurement) {
+          positionAddress();
         }
       });
     }

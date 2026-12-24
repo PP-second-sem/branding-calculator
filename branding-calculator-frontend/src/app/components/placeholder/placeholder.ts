@@ -49,7 +49,7 @@ export class Placeholder{
     }
 
     const input = event.target as HTMLInputElement;
-    const formatted = formatAddress(input.value, true);
+    const formatted = formatAddress(input.value, true).slice(0, this.maxlength);
     if (formatted !== input.value) {
       input.value = formatted;
       this.valueChange.emit(formatted);
@@ -112,7 +112,7 @@ export class Placeholder{
       const inputType = (event as InputEvent).inputType;
       const finishLastWord = inputType === 'insertFromPaste' || inputType === 'insertFromDrop'
         || inputType === 'insertReplacementText';
-      value = formatAddress(value, finishLastWord);
+      value = formatAddress(value, finishLastWord).slice(0, this.maxlength);
     }
 
     if (this.posterDateFormat) {
