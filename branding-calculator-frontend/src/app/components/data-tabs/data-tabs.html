@@ -193,6 +193,7 @@
             <app-placeholder
                 label="E-mail:"
                 placeholder="pochta@mail.ru"
+                [maxlength]="layoutName === 'Визитки' && templateId === 1 ? 254 : undefined"
                 [value]="email"
                 (valueChange)="setEmail($event)"
             ></app-placeholder>
