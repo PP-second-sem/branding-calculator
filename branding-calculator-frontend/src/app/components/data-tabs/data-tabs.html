@@ -90,6 +90,7 @@
             <app-placeholder
                 label="Должность"
                 placeholder="Должность"
+                [maxlength]="layoutName === 'Визитки' && templateId === 1 ? 224 : undefined"
                 [value]="position"
                 (valueChange)="setPosition($event)"
             ></app-placeholder>
