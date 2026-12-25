@@ -170,6 +170,40 @@
         hyphens: manual;
     }
 
+    &__city--certificate {
+        top: 0;
+        right: 12px;
+        bottom: 15px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, var(--certificate-location-top)) auto 1fr;
+    }
+
+    &__city--certificate-centered {
+        left: 12px;
+        margin-inline: auto;
+        text-align: center;
+
+        > .layout-preview__certificate-location {
+            justify-content: center;
+        }
+    }
+
+    &__certificate-location {
+        grid-row: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 0.35em;
+
+        > .layout-preview__certificate-city {
+            min-width: 0;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+    }
+
     &__badge-details {
         position: absolute;
         inset-inline: 0;

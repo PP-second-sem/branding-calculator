@@ -34,6 +34,8 @@ export class DataTabs {
 
   @Output() cityChange = new EventEmitter<string>();
   @Input() date = '';
+  @Input() certificateYear = '';
+  @Output() certificateYearChange = new EventEmitter<string>();
   @Input() badgeDateFormat?: BadgeDateFormat;
   @Output() dateChange = new EventEmitter<{ value: string; format: BadgeDateFormat }>();
   @ViewChild('fullNameInput') fullNameInput?: Placeholder;

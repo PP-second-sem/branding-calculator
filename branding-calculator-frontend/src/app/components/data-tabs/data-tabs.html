@@ -118,8 +118,25 @@
 
     <ng-container *ngIf="activeTab === 'contacts' && (layoutName === 'Бейджи' || layoutName === 'Сертификаты' || layoutName === 'Дипломы')">
         <div class="data-tabs__fields" [class.data-tabs__fields--badge]="layoutName === 'Бейджи'">
+            @if (layoutName === 'Сертификаты') {
+                <app-placeholder
+                    label="Город"
+                    placeholder="г. Салехард"
+                    [maxlength]="36"
+                    [value]="city"
+                    (valueChange)="setCity($event)"
+                ></app-placeholder>
+                <app-placeholder
+                    label="Год"
+                    placeholder="2026"
+                    [yearFormat]="true"
+                    [value]="certificateYear"
+                    (valueChange)="certificateYearChange.emit($event)"
+                ></app-placeholder>
+            }
+
             <app-placeholder
-                *ngIf="layoutName !== 'Бейджи'"
+                *ngIf="layoutName === 'Дипломы'"
                 label="Место и дата"
                 placeholder="г. Салехард, 2026"
                 [value]="city"

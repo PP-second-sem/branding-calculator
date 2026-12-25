@@ -86,7 +86,10 @@ describe('ConstructorPage', () => {
     const role = 'Должность вручающего';
     const text = 'За победу в номинации «Лучший проект года»';
     const participationText = 'принял участие в конкурсе «Лучший проект года»';
-    const city = 'г. Салехард, 2026';
+    const city = 'г. Салехард';
+    const year = '2026';
+    const certificates = component.layouts.find(layout => layout.name === 'Сертификаты')!;
+    certificates.templates[0].data = { fullName: '', position: '', city: 'г. Салехард, 2026' };
 
     chooseCategory('certificates.svg');
     const templates = screen.querySelectorAll<HTMLButtonElement>('.template-list__item');
@@ -94,7 +97,11 @@ describe('ConstructorPage', () => {
     enter(presenter, 'Иванов Иван Иванович');
     enter(role, 'Директор');
     chooseTab('Место и дата');
-    enter(city, 'г. Салехард, 2026');
+    expect(field(city).value).toBe('г. Салехард');
+    expect(field(city).maxLength).toBe(36);
+    expect(field(year).value).toBe('2026');
+    enter(year, 'год 2027');
+    expect(field(year).value).toBe('2027');
     chooseTab('Текст');
     enter(text, 'За победу');
 
@@ -130,7 +137,9 @@ describe('ConstructorPage', () => {
     chooseCategory('certificates.svg');
     expect(field(recipient).value).toBe('Петрову Петру Петровичу');
     chooseTab('Место и дата');
-    expect(field(city).value).toBe('г. Салехард, 2026');
+    expect(field(city).value).toBe('г. Салехард');
+    expect(field(year).value).toBe('2027');
+    expect(screen.querySelector('.layout-preview__certificate-year')?.textContent?.trim()).toBe('2027');
   });
 
   it('uses one badge date format at a time and restores it from edit history', () => {

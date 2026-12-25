@@ -101,6 +101,7 @@ export interface TemplateData extends StoredQrCodes {
   address?: string;
   recipientName?: string;
   certificateText?: string;
+  certificateYear?: string;
   date?: string;
   badgeDateFormat?: BadgeDateFormat;
   city?: string;

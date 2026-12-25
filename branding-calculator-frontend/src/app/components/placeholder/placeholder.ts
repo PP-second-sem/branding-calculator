@@ -27,6 +27,7 @@ export class Placeholder{
   @Input() addressFormat = false;
   @Input() posterDateFormat = false;
   @Input() timeFormat = false;
+  @Input() yearFormat = false;
 
   public onBeforeInput(event: InputEvent): void {
     if (!this.phoneFormat || event.inputType !== 'deleteContentBackward' || !event.cancelable) {
@@ -134,6 +135,14 @@ export class Placeholder{
       value = digits.length > 2
         ? digits.slice(0, 2) + ':' + digits.slice(2)
         : digits;
+    }
+
+    if (this.yearFormat) {
+      value = value.replace(/\D/g, '').slice(0, 4);
+      if (value === this.value) {
+        input.value = value;
+        return;
+      }
     }
 
     input.value = value;

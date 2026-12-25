@@ -47,6 +47,7 @@ export class LayoutPreview implements AfterViewChecked {
   @Input() email: string = '';
   @Input() address: string = '';  
   @Input() city = '';
+  @Input() certificateYear = '';
   @Input() date = '';
   @Input() eventEndDate = '';
   @Input() qrCodeEntries: QrCodeEntry[] = [];

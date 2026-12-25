@@ -236,6 +236,8 @@
         </div>
 
         @let wrapBadgeDate = layoutName === 'Бейджи' && template.id === 2;
+        @let isCertificate = layoutName === 'Сертификаты';
+        @let centerCertificateLocation = isCertificate && [2, 3].includes(template.id);
         <div
             [class.layout-preview__badge-details]="wrapBadgeDate"
             [style.--city-offset.px]="wrapBadgeDate ? cityField?.x : null"
@@ -245,14 +247,30 @@
             <div *ngIf="cityField"
                 class="layout-preview__city"
                 [class.layout-preview__city--centered]="layoutName === 'Дипломы'"
-                [style.left.px]="cityField.x"
-                [style.top.px]="cityField.y"
-                [style.width.px]="wrapBadgeDate ? null : cityField.width"
+                [class.layout-preview__city--certificate]="isCertificate"
+                [class.layout-preview__city--certificate-centered]="centerCertificateLocation"
+                [style.left.px]="centerCertificateLocation ? null : cityField.x"
+                [style.top.px]="isCertificate ? null : cityField.y"
+                [style.--certificate-location-top.px]="isCertificate ? cityField.y : null"
+                [style.width.px]="wrapBadgeDate || isCertificate ? null : cityField.width"
+                [style.maxWidth.px]="isCertificate ? cityField.width : null"
                 [style.fontSize.px]="cityField.fontSize"
                 [style.fontWeight]="cityField.fontWeight"
                 [style.color]="cityField.color"
             >
-                <span #cityText>{{ city.replace('г. ', 'г.\u00A0') }}</span>
+                @if (isCertificate) {
+                    <div class="layout-preview__certificate-location">
+                        @let showYear = certificateYear.length === 4;
+                        @if (city.trim()) {
+                            <span class="layout-preview__certificate-city">{{ city.trim().replace('г. ', 'г.\u00A0') }}{{ showYear ? ',' : '' }}</span>
+                        }
+                        @if (showYear) {
+                            <span class="layout-preview__certificate-year">{{ certificateYear }}</span>
+                        }
+                    </div>
+                } @else {
+                    <span #cityText>{{ city.replace('г. ', 'г.\u00A0') }}</span>
+                }
             </div>
 
             <div *ngIf="dateField"
