@@ -36,13 +36,16 @@ describe('ConstructorPage', () => {
     const previews = screen.querySelectorAll('.template-list__item').length;
     const preview = screen.querySelector<HTMLImageElement>('.layout-preview__image')!;
     const [awarded, confirms] = screen.querySelectorAll<HTMLButtonElement>('.data-tabs__wording-button');
+    const text = screen.querySelector<HTMLInputElement>('.data-tabs__field--full-width input')!;
     expect(awarded.getAttribute('aria-pressed')).toBe('true');
+    expect(text.placeholder).toBe('За победу в номинации «Лучший проект года»');
 
     confirms.click();
     fixture.detectChanges();
 
     expect(preview.getAttribute('src')).toBe('certificate_1_trusted.svg');
     expect(confirms.getAttribute('aria-pressed')).toBe('true');
+    expect(text.placeholder).toBe('принял участие в конкурсе «Лучший проект года»');
     expect(component.selectedTemplate).toBe(selected);
     expect(screen.querySelectorAll('.template-list__item').length).toBe(previews);
 
@@ -50,6 +53,7 @@ describe('ConstructorPage', () => {
     fixture.detectChanges();
 
     expect(preview.getAttribute('src')).toBe('certificate_1.svg');
+    expect(text.placeholder).toBe('За победу в номинации «Лучший проект года»');
     expect(component.selectedTemplate).toBe(selected);
   });
 
@@ -81,6 +85,7 @@ describe('ConstructorPage', () => {
     const presenter = 'Иванов Иван Иванович';
     const role = 'Должность вручающего';
     const text = 'За победу в номинации «Лучший проект года»';
+    const participationText = 'принял участие в конкурсе «Лучший проект года»';
     const city = 'г. Салехард, 2026';
 
     chooseCategory('certificates.svg');
@@ -95,8 +100,8 @@ describe('ConstructorPage', () => {
 
     templates[1].click();
     fixture.detectChanges();
-    expect(field(text).value).toBe('За победу');
-    enter(text, 'За первое место');
+    expect(field(participationText).value).toBe('За победу');
+    enter(participationText, 'За первое место');
     chooseTab('ФИО и должность');
     enter(recipient, 'Сидорову Сергею Сергеевичу');
 

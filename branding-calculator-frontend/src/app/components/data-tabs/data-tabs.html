@@ -314,7 +314,9 @@
             <app-placeholder
                 class="data-tabs__field--full-width"
                 label="Текст"
-                placeholder="За победу в номинации «Лучший проект года»"
+                [placeholder]="certificateWording === 'confirms'
+                    ? 'принял участие в конкурсе «Лучший проект года»'
+                    : 'За победу в номинации «Лучший проект года»'"
                 [value]="certificateText"
                 [maxlength]="430"
                 (valueChange)="setCertificateText($event)"
