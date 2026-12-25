@@ -98,7 +98,7 @@ describe('ConstructorPage', () => {
     enter(role, 'Директор');
     chooseTab('Место и дата');
     expect(field(city).value).toBe('г. Салехард');
-    expect(field(city).maxLength).toBe(36);
+    expect(field(city).maxLength).toBe(30);
     expect(field(year).value).toBe('2026');
     enter(year, 'год 2027');
     expect(field(year).value).toBe('2027');

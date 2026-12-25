@@ -122,7 +122,7 @@
                 <app-placeholder
                     label="Город"
                     placeholder="г. Салехард"
-                    [maxlength]="36"
+                    [maxlength]="30"
                     [value]="city"
                     (valueChange)="setCity($event)"
                 ></app-placeholder>
@@ -353,6 +353,7 @@
             <app-placeholder
                 label="Название"
                 placeholder="Название"
+                [maxlength]="50"
                 [value]="eventShortDescription"
                 (valueChange)="setEventShortDescription($event)"
             ></app-placeholder>
