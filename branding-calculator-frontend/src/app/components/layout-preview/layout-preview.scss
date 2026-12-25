@@ -129,11 +129,12 @@
         min-width: 0;
     }
 
-    &__diploma-presenter {
+    &__presenter {
+        --presenter-gap: 2px;
         position: absolute;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: var(--presenter-gap);
         line-height: 1.2;
 
         > .layout-preview__position,
@@ -142,7 +143,7 @@
         }
 
         > .layout-preview__position {
-            min-height: 1.2em;
+            min-height: max(1.2em, calc(var(--presenter-name-offset, 0px) - var(--presenter-gap)));
         }
     }
 

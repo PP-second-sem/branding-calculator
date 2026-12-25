@@ -24,11 +24,14 @@
                 <app-qr-code [value]="qrCode.value" [size]="qrCode.size"></app-qr-code>
             </div>
         }
+        @let stackCertificatePresenter = layoutName === 'Сертификаты' && [1, 4, 5].includes(template.id);
+        @let stackPresenter = layoutName === 'Дипломы' || stackCertificatePresenter;
         <div
-            *ngIf="layoutName === 'Дипломы' && positionField as role"
-            class="layout-preview__diploma-presenter"
+            *ngIf="stackPresenter && positionField as role"
+            class="layout-preview__presenter"
             [style.left.px]="role.x"
             [style.top.px]="role.y"
+            [style.--presenter-name-offset.px]="stackCertificatePresenter ? (fullNameField?.y ?? role.y) - role.y : null"
         >
             <div
                 class="layout-preview__position"
@@ -36,10 +39,11 @@
                 [style.fontSize.px]="role.fontSize"
                 [style.fontWeight]="role.fontWeight"
                 [style.color]="role.color"
-            >{{ position }}</div>
+            >{{ formatPosition(position) }}</div>
             <div
                 *ngIf="fullNameField as name"
                 class="layout-preview__full-name"
+                [class.layout-preview__full-name--certificate]="stackCertificatePresenter"
                 [style.margin-left.px]="name.x - role.x"
                 [style.width.px]="name.width"
                 [style.fontSize.px]="name.fontSize"
@@ -50,7 +54,7 @@
 
         <div
             #fullNameBlock
-            *ngIf="layoutName !== 'Дипломы'"
+            *ngIf="!stackPresenter"
             class="layout-preview__full-name"
             [style.left.px]="fullNameField?.x"
             [style.top.px]="(fullNameField?.y ?? 0) + (hasWrappedPosition(position) ? 15 : 0)"
@@ -128,7 +132,7 @@
         />
 
         <div
-            *ngIf="layoutName !== 'Дипломы'"
+            *ngIf="!stackPresenter"
             class="layout-preview__position"
             [class.layout-preview__position--business-card-centered]="
                 layoutName === 'Визитки' && template.id === 4

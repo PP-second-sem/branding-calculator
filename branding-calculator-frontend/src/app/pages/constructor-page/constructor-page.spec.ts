@@ -53,6 +53,81 @@ describe('ConstructorPage', () => {
     expect(component.selectedTemplate).toBe(selected);
   });
 
+  it('keeps certificate data and edit history when changing templates', () => {
+    const screen: HTMLElement = fixture.nativeElement;
+    component.layouts = structuredClone(component.layouts);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    const chooseCategory = (icon: string) => {
+      screen.querySelector(`img[src="${icon}"]`)!.closest('button')!.click();
+      fixture.detectChanges();
+    };
+    const chooseTab = (name: string) => {
+      const tabs = Array.from(screen.querySelectorAll<HTMLButtonElement>('.data-tabs__tab'));
+      tabs.find(button => button.textContent.trim() === name)!.click();
+      fixture.detectChanges();
+    };
+    const field = (placeholder: string) =>
+      screen.querySelector<HTMLInputElement>(`input[placeholder="${placeholder}"]`)!;
+    const enter = (placeholder: string, value: string) => {
+      const input = field(placeholder);
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
+    };
+
+    const recipient = 'Иванову Ивану Ивановичу';
+    const presenter = 'Иванов Иван Иванович';
+    const role = 'Должность вручающего';
+    const text = 'За победу в номинации «Лучший проект года»';
+    const city = 'г. Салехард, 2026';
+
+    chooseCategory('certificates.svg');
+    const templates = screen.querySelectorAll<HTMLButtonElement>('.template-list__item');
+    enter(recipient, 'Петрову Петру Петровичу');
+    enter(presenter, 'Иванов Иван Иванович');
+    enter(role, 'Директор');
+    chooseTab('Место и дата');
+    enter(city, 'г. Салехард, 2026');
+    chooseTab('Текст');
+    enter(text, 'За победу');
+
+    templates[1].click();
+    fixture.detectChanges();
+    expect(field(text).value).toBe('За победу');
+    enter(text, 'За первое место');
+    chooseTab('ФИО и должность');
+    enter(recipient, 'Сидорову Сергею Сергеевичу');
+
+    templates[0].click();
+    fixture.detectChanges();
+    expect(field(recipient).value).toBe('Сидорову Сергею Сергеевичу');
+    expect(field(presenter).value).toBe('Иванов Иван Иванович');
+    expect(field(role).value).toBe('Директор');
+
+    const [undo, redo] = screen.querySelectorAll<HTMLButtonElement>('.constructor__action-button');
+    undo.click();
+    fixture.detectChanges();
+    expect(field(recipient).value).toBe('Петрову Петру Петровичу');
+    undo.click();
+    fixture.detectChanges();
+    chooseTab('Текст');
+    expect(field(text).value).toBe('За победу');
+
+    templates[3].click();
+    fixture.detectChanges();
+    redo.click();
+    fixture.detectChanges();
+    expect(field(text).value).toBe('За первое место');
+
+    chooseCategory('badgeIcon.svg');
+    chooseCategory('certificates.svg');
+    expect(field(recipient).value).toBe('Петрову Петру Петровичу');
+    chooseTab('Место и дата');
+    expect(field(city).value).toBe('г. Салехард, 2026');
+  });
+
   it('uses one badge date format at a time and restores it from edit history', () => {
     const screen: HTMLElement = fixture.nativeElement;
     component.layouts = structuredClone(component.layouts);

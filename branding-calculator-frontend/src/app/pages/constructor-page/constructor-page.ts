@@ -54,8 +54,13 @@ export class ConstructorPage {
     this.loadTemplateData(this.templateForData);
   }
 
+  private get usesSharedTemplateData(): boolean {
+    const { name } = this.selectedLayout;
+    return name === 'Афиши' || name === 'Сертификаты';
+  }
+
   private get templateForData(): Template {
-    return this.selectedLayout.name === 'Афиши'
+    return this.usesSharedTemplateData
       ? this.selectedLayout.templates[0]
       : this.selectedTemplate;
   }
@@ -162,7 +167,7 @@ export class ConstructorPage {
   public selectTemplate(template: Template): void {
     this.updateSelectedTemplateData();
 
-    if (this.selectedLayout.name === 'Афиши') {
+    if (this.usesSharedTemplateData) {
       this.selectedTemplate = template;
       return;
     }
@@ -240,7 +245,12 @@ export class ConstructorPage {
   }
 
   public getCurrentState(): ConstructorState {
+    const certificateDetails = this.selectedLayout.name === 'Сертификаты'
+      ? { recipientName: this.recipientName, certificateText: this.certificateText, city: this.city }
+      : undefined;
+
     return {
+      certificateDetails,
       fullName: this.fullName,
       position: this.position,
       phone: this.phone,
@@ -269,6 +279,11 @@ export class ConstructorPage {
     this.mobilePhone = state.mobilePhone;
     this.email = state.email;
     this.address = state.address;
+    if (state.certificateDetails) {
+      this.recipientName = state.certificateDetails.recipientName;
+      this.certificateText = state.certificateDetails.certificateText;
+      this.city = state.certificateDetails.city;
+    }
     if (state.date !== undefined) {
       this.date = state.date;
       this.badgeDateFormat = state.badgeDateFormat;
