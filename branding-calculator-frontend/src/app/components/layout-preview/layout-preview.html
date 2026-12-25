@@ -358,9 +358,11 @@
             }
         </div>
 
+        @let wrapPosterHeadings = layoutName === 'Афиши' && [1, 4, 5].includes(template.id);
         <div
             *ngIf="eventTypeField"
             class="layout-preview__event-type"
+            [class.layout-preview__event-type--wrap]="wrapPosterHeadings"
             [style.left.px]="eventTypeField.x"
             [style.top.px]="eventTypeField.y"
             [style.width.px]="eventTypeField.width"
@@ -375,6 +377,7 @@
             *ngIf="eventShortDescriptionField as title"
             #eventTitleBlock
             class="layout-preview__event-short-description"
+            [class.layout-preview__event-short-description--wrap]="wrapPosterHeadings"
             [style.left.px]="title.x"
             [style.top.px]="title.y"
             [style.width.px]="title.width"

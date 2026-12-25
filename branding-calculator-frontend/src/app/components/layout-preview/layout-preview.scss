@@ -270,6 +270,10 @@
 
     &__event-short-description {
         max-height: 2lh;
+
+        &--wrap {
+            overflow-wrap: break-word;
+        }
     }
 
     &__event-date--split {
@@ -376,6 +380,10 @@
 .layout-preview__event-type {
     word-break: normal;
     overflow-wrap: normal;
+
+    &--wrap {
+        overflow-wrap: break-word;
+    }
 }
 .layout-preview__city span {
     display: inline-block;
