@@ -41,6 +41,32 @@
         color: rgba(34, 37, 47, 1);
     }
 
+    &__address-text {
+        position: relative;
+        overflow-wrap: break-word;
+        line-height: 1.25;
+
+        > span {
+            display: block;
+            max-height: var(--address-height);
+            box-sizing: border-box;
+            padding-bottom: 2px;
+            overflow: hidden;
+        }
+
+        &--wide {
+            line-height: calc(1em + 1px);
+        }
+
+        &--break-all {
+            word-break: break-all;
+        }
+    }
+
+    &__address--wrap {
+        overflow-wrap: break-word;
+    }
+
     &__address-line {
         &--continuation {
             transform: translateX(var(--address-continuation-offset));
@@ -103,11 +129,12 @@
         min-width: 0;
     }
 
-    &__diploma-presenter {
+    &__presenter {
+        --presenter-gap: 2px;
         position: absolute;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: var(--presenter-gap);
         line-height: 1.2;
 
         > .layout-preview__position,
@@ -116,7 +143,7 @@
         }
 
         > .layout-preview__position {
-            min-height: 1.2em;
+            min-height: max(1.2em, calc(var(--presenter-name-offset, 0px) - var(--presenter-gap)));
         }
     }
 
@@ -141,6 +168,80 @@
         overflow-wrap: normal;
         word-break: normal;
         hyphens: manual;
+    }
+
+    &__city--certificate {
+        top: 0;
+        right: 12px;
+        bottom: 15px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, var(--certificate-location-top)) auto 1fr;
+    }
+
+    &__city--certificate-centered {
+        left: 12px;
+        margin-inline: auto;
+        text-align: center;
+
+        > .layout-preview__certificate-location {
+            justify-content: center;
+        }
+    }
+
+    &__certificate-location {
+        grid-row: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 0.35em;
+
+        > .layout-preview__certificate-city {
+            min-width: 0;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: break-word;
+        }
+    }
+
+    &__badge-details {
+        position: absolute;
+        inset-inline: 0;
+        display: flex;
+        flex-wrap: wrap;
+        row-gap: 3px;
+        container-type: inline-size;
+
+        > .layout-preview__city {
+            position: static;
+            flex: 0 0 auto;
+            margin-left: var(--city-offset);
+            min-width: calc(var(--date-offset) - var(--city-offset));
+            max-width: calc(100% - var(--city-offset) - 16px);
+
+            span {
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        > .layout-preview__date {
+            position: static;
+            flex: 1 0 calc(100% - var(--date-offset));
+            min-width: 0;
+            container: badge-date / inline-size;
+
+            > span {
+                display: block;
+                padding-right: 16px;
+
+                // The date takes the full preview width after wrapping.
+                @container badge-date (width >= 100cqw) {
+                    padding-inline: 16px;
+                    text-align: center;
+                }
+            }
+        }
     }
 
     &__position--badge-long-name {
@@ -169,6 +270,10 @@
 
     &__event-short-description {
         max-height: 2lh;
+
+        &--wrap {
+            overflow-wrap: break-word;
+        }
     }
 
     &__event-date--split {
@@ -275,6 +380,10 @@
 .layout-preview__event-type {
     word-break: normal;
     overflow-wrap: normal;
+
+    &--wrap {
+        overflow-wrap: break-word;
+    }
 }
 .layout-preview__city span {
     display: inline-block;

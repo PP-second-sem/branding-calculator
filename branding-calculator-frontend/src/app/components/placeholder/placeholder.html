@@ -10,6 +10,7 @@
             [value]="value"
             [disabled]="disabled"
             [attr.maxlength]="maxlength"
+            [attr.inputmode]="yearFormat ? 'numeric' : null"
             (input)="onInput($event)"
             (blur)="onBlur($event)"
             (beforeinput)="onBeforeInput($event)"

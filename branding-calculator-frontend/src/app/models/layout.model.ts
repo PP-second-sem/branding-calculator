@@ -21,6 +21,12 @@ export interface Template {
     labelFontSize: number;
   }[];
   addressContinuationOffset?: number;
+  addressLayout?: {
+    bottom: number;
+    height: number;
+    expandedWidth: number;
+    expandedOffsetX?: number;
+  };
   fullNameContinuationOffset?: number;
   splitPatronymic?: boolean;
   data?: TemplateData;
@@ -95,6 +101,7 @@ export interface TemplateData extends StoredQrCodes {
   address?: string;
   recipientName?: string;
   certificateText?: string;
+  certificateYear?: string;
   date?: string;
   badgeDateFormat?: BadgeDateFormat;
   city?: string;

@@ -24,11 +24,14 @@
                 <app-qr-code [value]="qrCode.value" [size]="qrCode.size"></app-qr-code>
             </div>
         }
+        @let stackCertificatePresenter = layoutName === 'Сертификаты' && [1, 4, 5].includes(template.id);
+        @let stackPresenter = layoutName === 'Дипломы' || stackCertificatePresenter;
         <div
-            *ngIf="layoutName === 'Дипломы' && positionField as role"
-            class="layout-preview__diploma-presenter"
+            *ngIf="stackPresenter && positionField as role"
+            class="layout-preview__presenter"
             [style.left.px]="role.x"
             [style.top.px]="role.y"
+            [style.--presenter-name-offset.px]="stackCertificatePresenter ? (fullNameField?.y ?? role.y) - role.y : null"
         >
             <div
                 class="layout-preview__position"
@@ -36,10 +39,11 @@
                 [style.fontSize.px]="role.fontSize"
                 [style.fontWeight]="role.fontWeight"
                 [style.color]="role.color"
-            >{{ position }}</div>
+            >{{ formatPosition(position) }}</div>
             <div
                 *ngIf="fullNameField as name"
                 class="layout-preview__full-name"
+                [class.layout-preview__full-name--certificate]="stackCertificatePresenter"
                 [style.margin-left.px]="name.x - role.x"
                 [style.width.px]="name.width"
                 [style.fontSize.px]="name.fontSize"
@@ -50,7 +54,7 @@
 
         <div
             #fullNameBlock
-            *ngIf="layoutName !== 'Дипломы'"
+            *ngIf="!stackPresenter"
             class="layout-preview__full-name"
             [style.left.px]="fullNameField?.x"
             [style.top.px]="(fullNameField?.y ?? 0) + (hasWrappedPosition(position) ? 15 : 0)"
@@ -118,7 +122,7 @@
         </div>
 
         <img
-            *ngIf="showAddress && address.trim() && addressIcon"
+            *ngIf="!template.addressLayout && showAddress && address.trim() && addressIcon"
             class="layout-preview__icon"
             [src]="addressIcon.src"
             [style.left.px]="addressIcon.x"
@@ -128,7 +132,7 @@
         />
 
         <div
-            *ngIf="layoutName !== 'Дипломы'"
+            *ngIf="!stackPresenter"
             class="layout-preview__position"
             [class.layout-preview__position--business-card-centered]="
                 layoutName === 'Визитки' && template.id === 4
@@ -231,29 +235,55 @@
             </ng-template>
         </div>
 
-        <div *ngIf="cityField"
-            class="layout-preview__city"
-            [class.layout-preview__city--centered]="layoutName === 'Дипломы'"
-            [style.left.px]="cityField.x"
-            [style.top.px]="cityField.y"
-            [style.width.px]="cityField.width"
-            [style.fontSize.px]="cityField.fontSize"
-            [style.fontWeight]="cityField.fontWeight"
-            [style.color]="cityField.color"
+        @let wrapBadgeDate = layoutName === 'Бейджи' && template.id === 2;
+        @let isCertificate = layoutName === 'Сертификаты';
+        @let centerCertificateLocation = isCertificate && [2, 3].includes(template.id);
+        <div
+            [class.layout-preview__badge-details]="wrapBadgeDate"
+            [style.--city-offset.px]="wrapBadgeDate ? cityField?.x : null"
+            [style.top.px]="wrapBadgeDate ? cityField?.y : null"
+            [style.--date-offset.px]="wrapBadgeDate ? dateField?.x : null"
         >
-            <span #cityText>{{ city.replace('г. ', 'г.\u00A0') }}</span>
-        </div>
+            <div *ngIf="cityField"
+                class="layout-preview__city"
+                [class.layout-preview__city--centered]="layoutName === 'Дипломы'"
+                [class.layout-preview__city--certificate]="isCertificate"
+                [class.layout-preview__city--certificate-centered]="centerCertificateLocation"
+                [style.left.px]="centerCertificateLocation ? null : cityField.x"
+                [style.top.px]="isCertificate ? null : cityField.y"
+                [style.--certificate-location-top.px]="isCertificate ? cityField.y : null"
+                [style.width.px]="wrapBadgeDate || isCertificate ? null : cityField.width"
+                [style.maxWidth.px]="isCertificate ? cityField.width : null"
+                [style.fontSize.px]="cityField.fontSize"
+                [style.fontWeight]="cityField.fontWeight"
+                [style.color]="cityField.color"
+            >
+                @if (isCertificate) {
+                    <div class="layout-preview__certificate-location">
+                        @let showYear = certificateYear.length === 4;
+                        @if (city.trim()) {
+                            <span class="layout-preview__certificate-city">{{ city.trim().replace('г. ', 'г.\u00A0') }}{{ showYear ? ',' : '' }}</span>
+                        }
+                        @if (showYear) {
+                            <span class="layout-preview__certificate-year">{{ certificateYear }}</span>
+                        }
+                    </div>
+                } @else {
+                    <span #cityText>{{ city.replace('г. ', 'г.\u00A0') }}</span>
+                }
+            </div>
 
-        <div *ngIf="dateField"
-            class="layout-preview__date"
-            [style.left.px]="getDateLeft()"
-            [style.top.px]="dateField.y"
-            [style.width.px]="dateField.width"
-            [style.fontSize.px]="dateField.fontSize"
-            [style.fontWeight]="dateField.fontWeight"
-            [style.color]="dateField.color"
-        >
-            {{ date }}
+            <div *ngIf="dateField"
+                class="layout-preview__date"
+                [style.left.px]="getDateLeft()"
+                [style.top.px]="dateField.y"
+                [style.width.px]="wrapBadgeDate ? null : dateField.width"
+                [style.fontSize.px]="dateField.fontSize"
+                [style.fontWeight]="dateField.fontWeight"
+                [style.color]="dateField.color"
+            >
+                <span>{{ date }}</span>
+            </div>
         </div>
 
         <div
@@ -288,9 +318,11 @@
             {{ email }}
         </div>
 
+        @let wrapPortraitAddress = layoutName === 'Визитки' && template.id === 4;
         <div
             *ngIf="showAddress"
             class="layout-preview__address"
+            [class.layout-preview__address--wrap]="wrapPortraitAddress"
             [style.left.px]="addressField?.x"
             [style.top.px]="addressField?.y"
             [style.fontSize.px]="addressField?.fontSize"
@@ -298,18 +330,39 @@
             [style.width.px]="addressField?.width"
             [style.--address-continuation-offset.px]="template.addressContinuationOffset ?? 0"
         >
-            <div *ngFor="let line of formatAddress(address); let i = index"
-                class="layout-preview__address-line"
-                [class.layout-preview__address-line--continuation]="
-                i > 0 && template.addressContinuationOffset !== undefined
-            ">
-                {{ line }}
-            </div>
+            @if (template.addressLayout && addressField; as field) {
+                <div #addressBlock class="layout-preview__address-text">
+                    <span>{{ formatBusinessCardAddress() }}</span>
+                    @if (address.trim() && addressIcon; as icon) {
+                        <img
+                            class="layout-preview__icon"
+                            [src]="icon.src"
+                            [style.left.px]="(icon.x ?? field.x) - field.x"
+                            [style.top.px]="(icon.y ?? field.y) - field.y"
+                            [style.width.px]="icon.width"
+                            [style.height.px]="icon.height"
+                            alt=""
+                        >
+                    }
+                </div>
+            } @else if (wrapPortraitAddress) {
+                {{ formatBusinessCardAddress() }}
+            } @else {
+                <div *ngFor="let line of formatAddress(address); let i = index"
+                    class="layout-preview__address-line"
+                    [class.layout-preview__address-line--continuation]="
+                    i > 0 && template.addressContinuationOffset !== undefined
+                ">
+                    {{ line }}
+                </div>
+            }
         </div>
 
+        @let wrapPosterHeadings = layoutName === 'Афиши' && [1, 4, 5].includes(template.id);
         <div
             *ngIf="eventTypeField"
             class="layout-preview__event-type"
+            [class.layout-preview__event-type--wrap]="wrapPosterHeadings"
             [style.left.px]="eventTypeField.x"
             [style.top.px]="eventTypeField.y"
             [style.width.px]="eventTypeField.width"
@@ -324,6 +377,7 @@
             *ngIf="eventShortDescriptionField as title"
             #eventTitleBlock
             class="layout-preview__event-short-description"
+            [class.layout-preview__event-short-description--wrap]="wrapPosterHeadings"
             [style.left.px]="title.x"
             [style.top.px]="title.y"
             [style.width.px]="title.width"

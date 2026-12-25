@@ -27,6 +27,7 @@ export class Placeholder{
   @Input() addressFormat = false;
   @Input() posterDateFormat = false;
   @Input() timeFormat = false;
+  @Input() yearFormat = false;
 
   public onBeforeInput(event: InputEvent): void {
     if (!this.phoneFormat || event.inputType !== 'deleteContentBackward' || !event.cancelable) {
@@ -49,7 +50,7 @@ export class Placeholder{
     }
 
     const input = event.target as HTMLInputElement;
-    const formatted = formatAddress(input.value, true);
+    const formatted = formatAddress(input.value, true).slice(0, this.maxlength);
     if (formatted !== input.value) {
       input.value = formatted;
       this.valueChange.emit(formatted);
@@ -112,7 +113,7 @@ export class Placeholder{
       const inputType = (event as InputEvent).inputType;
       const finishLastWord = inputType === 'insertFromPaste' || inputType === 'insertFromDrop'
         || inputType === 'insertReplacementText';
-      value = formatAddress(value, finishLastWord);
+      value = formatAddress(value, finishLastWord).slice(0, this.maxlength);
     }
 
     if (this.posterDateFormat) {
@@ -134,6 +135,14 @@ export class Placeholder{
       value = digits.length > 2
         ? digits.slice(0, 2) + ':' + digits.slice(2)
         : digits;
+    }
+
+    if (this.yearFormat) {
+      value = value.replace(/\D/g, '').slice(0, 4);
+      if (value === this.value) {
+        input.value = value;
+        return;
+      }
     }
 
     input.value = value;

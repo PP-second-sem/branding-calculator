@@ -90,6 +90,7 @@
             <app-placeholder
                 label="Должность"
                 placeholder="Должность"
+                [maxlength]="layoutName === 'Визитки' && templateId === 1 ? 224 : undefined"
                 [value]="position"
                 (valueChange)="setPosition($event)"
             ></app-placeholder>
@@ -117,8 +118,25 @@
 
     <ng-container *ngIf="activeTab === 'contacts' && (layoutName === 'Бейджи' || layoutName === 'Сертификаты' || layoutName === 'Дипломы')">
         <div class="data-tabs__fields" [class.data-tabs__fields--badge]="layoutName === 'Бейджи'">
+            @if (layoutName === 'Сертификаты') {
+                <app-placeholder
+                    label="Город"
+                    placeholder="г. Салехард"
+                    [maxlength]="30"
+                    [value]="city"
+                    (valueChange)="setCity($event)"
+                ></app-placeholder>
+                <app-placeholder
+                    label="Год"
+                    placeholder="2026"
+                    [yearFormat]="true"
+                    [value]="certificateYear"
+                    (valueChange)="certificateYearChange.emit($event)"
+                ></app-placeholder>
+            }
+
             <app-placeholder
-                *ngIf="layoutName !== 'Бейджи'"
+                *ngIf="layoutName === 'Дипломы'"
                 label="Место и дата"
                 placeholder="г. Салехард, 2026"
                 [value]="city"
@@ -193,6 +211,7 @@
             <app-placeholder
                 label="E-mail:"
                 placeholder="pochta@mail.ru"
+                [maxlength]="layoutName === 'Визитки' && templateId === 1 ? 47 : undefined"
                 [value]="email"
                 (valueChange)="setEmail($event)"
             ></app-placeholder>
@@ -211,6 +230,7 @@
             <app-placeholder
                 label=""
                 placeholder="УЛ. ЛЕНИНА, ДОМ 1..."
+                [maxlength]="layoutName === 'Визитки' ? (templateId === 4 ? 199 : 298) : undefined"
                 [value]="address"
                 (valueChange)="setAddress($event)"
                 [addressFormat]="true"
@@ -269,7 +289,7 @@
                 label="ФИО награждаемого"
                 placeholder="Иванову Ивану Ивановичу"
                 [value]="recipientName"
-                [maxlength]="layoutName === 'Дипломы' ? 60 : undefined"
+                [maxlength]="layoutName === 'Дипломы' ? 60 : 52"
                 (valueChange)="setRecipientName($event)"
             ></app-placeholder>
             
@@ -311,7 +331,9 @@
             <app-placeholder
                 class="data-tabs__field--full-width"
                 label="Текст"
-                placeholder="За победу в номинации «Лучший проект года»"
+                [placeholder]="certificateWording === 'confirms'
+                    ? 'принял участие в конкурсе «Лучший проект года»'
+                    : 'За победу в номинации «Лучший проект года»'"
                 [value]="certificateText"
                 [maxlength]="430"
                 (valueChange)="setCertificateText($event)"
@@ -331,6 +353,7 @@
             <app-placeholder
                 label="Название"
                 placeholder="Название"
+                [maxlength]="50"
                 [value]="eventShortDescription"
                 (valueChange)="setEventShortDescription($event)"
             ></app-placeholder>

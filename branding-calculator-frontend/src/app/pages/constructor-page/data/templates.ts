@@ -110,6 +110,7 @@ export const layouts: Layout[] = [
         id: 1,
         preview: 'business_card_1.svg',
         filledPreview: 'filled_business_card_1.svg',
+        addressLayout: { bottom: 464, height: 158, expandedWidth: 320, expandedOffsetX: -20 },
         icons: {
           phone: {
             src: 'business_card_1_phone.svg',
@@ -218,6 +219,7 @@ export const layouts: Layout[] = [
       id: 2,
       preview: 'business_card_2.svg',
       filledPreview: 'filled_business_card_2.svg',
+      addressLayout: { bottom: 466, height: 128, expandedWidth: 356 },
       icons: {
         phone: {
           label: {
@@ -314,6 +316,7 @@ export const layouts: Layout[] = [
       id: 3,
       preview: 'business_card_3.svg',
       filledPreview: 'filled_business_card_3.svg',
+      addressLayout: { bottom: 477, height: 158, expandedWidth: 384 },
       icons: {
         phone: {
           label: {
@@ -483,7 +486,7 @@ export const layouts: Layout[] = [
           type: 'address',
           x: 58,
           y: 420,
-          width: 500,
+          width: 194,
           fontSize: 9,
           fontWeight: 400
         },
@@ -691,7 +694,7 @@ export const layouts: Layout[] = [
           {
             id: 'city',
             type: 'city',
-            x: 280,
+            x: 225,
             y: 400,
             width: 120,
             fontSize: 7,
@@ -754,7 +757,7 @@ export const layouts: Layout[] = [
             type: 'city',
             x: 320,
             y: 446,
-            width: 120,
+            width: 144,
             fontSize: 8,
             fontWeight: 400,
             color: 'rgba(242, 240, 226, 1)',
@@ -815,7 +818,7 @@ export const layouts: Layout[] = [
             type: 'city',
             x: 320,
             y: 446,
-            width: 120,
+            width: 144,
             fontSize: 8,
             fontWeight: 400,
             color: 'rgba(242, 240, 226, 1)',
@@ -874,7 +877,7 @@ export const layouts: Layout[] = [
           {
             id: 'city',
             type: 'city',
-            x: 270,
+            x: 225,
             y: 446,
             width: 120,
             fontSize: 7,
@@ -935,7 +938,7 @@ export const layouts: Layout[] = [
           {
             id: 'city',
             type: 'city',
-            x: 270,
+            x: 225,
             y: 446,
             width: 120,
             fontSize: 7,
@@ -960,7 +963,7 @@ export const layouts: Layout[] = [
             type: 'eventTypeField',
             x: 200,
             y: 50,
-            width: 60,
+            width: 90,
             fontSize: 8,
             fontWeight: 400,
             color: 'rgba(241, 240, 225, 1)',
@@ -1068,9 +1071,9 @@ export const layouts: Layout[] = [
             type: 'eventDescriptionField',
             x: 50,
             y: 230,
-            width: 300,
+            width: 490,
             fontSize: 13,
-            fontWeight: 400,
+            fontWeight: 500,
             color: 'rgba(241, 240, 225, 1)',
           },
           {
@@ -1097,7 +1100,7 @@ export const layouts: Layout[] = [
             id: 'eventTimeField',
             type: 'eventTimeField',
             x: 50,
-            y: 345,
+            y: 340,
             width: 120,
             fontSize: 26,
             fontWeight: 700,
@@ -1146,9 +1149,9 @@ export const layouts: Layout[] = [
             type: 'eventDescriptionField',
             x: 50,
             y: 230,
-            width: 500,
+            width: 490,
             fontSize: 13,
-            fontWeight: 400,
+            fontWeight: 500,
             color: 'rgba(241, 240, 225, 1)',
           },
           {
@@ -1175,7 +1178,7 @@ export const layouts: Layout[] = [
             id: 'eventTimeField',
             type: 'eventTimeField',
             x: 50,
-            y: 345,
+            y: 340,
             width: 120,
             fontSize: 26,
             fontWeight: 700,
@@ -1204,7 +1207,7 @@ export const layouts: Layout[] = [
             type: 'eventTypeField',
             x: 200,
             y: 50,
-            width: 70,
+            width: 90,
             fontSize: 8,
             fontWeight: 400,
             color: 'rgba(207, 19, 59, 1)',
@@ -1292,7 +1295,7 @@ export const layouts: Layout[] = [
             type: 'eventTypeField',
             x: 200,
             y: 50,
-            width: 50,
+            width: 90,
             fontSize: 8,
             fontWeight: 400,
             color: 'rgba(241, 240, 225, 1)',

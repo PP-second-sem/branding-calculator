@@ -27,6 +27,7 @@ export class ConstructorPage {
   public mobilePhone = '';
   public recipientName = '';
   public certificateText = '';
+  public certificateYear = '';
   public email = '';
   public address = '';
   public city = '';
@@ -54,8 +55,13 @@ export class ConstructorPage {
     this.loadTemplateData(this.templateForData);
   }
 
+  private get usesSharedTemplateData(): boolean {
+    const { name } = this.selectedLayout;
+    return name === 'Афиши' || name === 'Сертификаты';
+  }
+
   private get templateForData(): Template {
-    return this.selectedLayout.name === 'Афиши'
+    return this.usesSharedTemplateData
       ? this.selectedLayout.templates[0]
       : this.selectedTemplate;
   }
@@ -93,6 +99,15 @@ export class ConstructorPage {
     }
   }
 
+  private loadCertificatePlace(city: string, year?: string): void {
+    const legacy = year === undefined
+      ? city.trim().match(/^(?:(.*?)(?:,\s*|\s+))?(\d{4})$/)
+      : null;
+
+    this.city = legacy ? (legacy[1]?.trim() ?? '') : city;
+    this.certificateYear = year ?? legacy?.[2] ?? '';
+  }
+
   private loadTemplateData(template: Template): void {
     this.ensureTemplateData(template);
 
@@ -104,7 +119,12 @@ export class ConstructorPage {
     this.mobilePhone = data.mobilePhone ?? '';
     this.email = data.email ?? '';
     this.address = data.address ?? '';
-    this.city = data.city ?? '';
+    if (this.selectedLayout.name === 'Сертификаты') {
+      this.loadCertificatePlace(data.city ?? '', data.certificateYear);
+    } else {
+      this.city = data.city ?? '';
+      this.certificateYear = '';
+    }
     this.date = data.date ?? '';
     this.badgeDateFormat = this.date
       ? data.badgeDateFormat ?? (this.date.includes(' ') ? 'text' : 'numeric')
@@ -162,7 +182,7 @@ export class ConstructorPage {
   public selectTemplate(template: Template): void {
     this.updateSelectedTemplateData();
 
-    if (this.selectedLayout.name === 'Афиши') {
+    if (this.usesSharedTemplateData) {
       this.selectedTemplate = template;
       return;
     }
@@ -223,7 +243,8 @@ export class ConstructorPage {
       date: this.date,
       badgeDateFormat: this.badgeDateFormat,
       recipientName: this.recipientName,
-      certificateText: this.certificateText, 
+      certificateText: this.certificateText,
+      certificateYear: this.certificateYear,
       showPhone: this.showPhone,
       showAddress: this.showAddress,
       qrCodeEntries: this.qrCodeEntries,
@@ -240,7 +261,17 @@ export class ConstructorPage {
   }
 
   public getCurrentState(): ConstructorState {
+    const certificateDetails = this.selectedLayout.name === 'Сертификаты'
+      ? {
+        recipientName: this.recipientName,
+        certificateText: this.certificateText,
+        city: this.city,
+        year: this.certificateYear,
+      }
+      : undefined;
+
     return {
+      certificateDetails,
       fullName: this.fullName,
       position: this.position,
       phone: this.phone,
@@ -269,6 +300,11 @@ export class ConstructorPage {
     this.mobilePhone = state.mobilePhone;
     this.email = state.email;
     this.address = state.address;
+    if (state.certificateDetails) {
+      this.recipientName = state.certificateDetails.recipientName;
+      this.certificateText = state.certificateDetails.certificateText;
+      this.loadCertificatePlace(state.certificateDetails.city, state.certificateDetails.year);
+    }
     if (state.date !== undefined) {
       this.date = state.date;
       this.badgeDateFormat = state.badgeDateFormat;

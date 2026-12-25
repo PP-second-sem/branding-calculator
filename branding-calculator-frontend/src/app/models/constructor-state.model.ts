@@ -10,6 +10,12 @@ export interface ConstructorState extends StoredQrCodes {
     address: string;
     date?: string;
     badgeDateFormat?: BadgeDateFormat;
+    certificateDetails?: {
+        recipientName: string;
+        certificateText: string;
+        city: string;
+        year?: string;
+    };
     eventType: string;
     eventShortDescription: string;
     eventDescription: string;
