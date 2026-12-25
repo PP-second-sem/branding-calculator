@@ -486,7 +486,7 @@ export const layouts: Layout[] = [
           type: 'address',
           x: 58,
           y: 420,
-          width: 500,
+          width: 194,
           fontSize: 9,
           fontWeight: 400
         },

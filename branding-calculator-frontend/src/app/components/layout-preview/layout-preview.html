@@ -296,9 +296,11 @@
             {{ email }}
         </div>
 
+        @let wrapPortraitAddress = layoutName === 'Визитки' && template.id === 4;
         <div
             *ngIf="showAddress"
             class="layout-preview__address"
+            [class.layout-preview__address--wrap]="wrapPortraitAddress"
             [style.left.px]="addressField?.x"
             [style.top.px]="addressField?.y"
             [style.fontSize.px]="addressField?.fontSize"
@@ -321,6 +323,8 @@
                         >
                     }
                 </div>
+            } @else if (wrapPortraitAddress) {
+                {{ formatBusinessCardAddress() }}
             } @else {
                 <div *ngFor="let line of formatAddress(address); let i = index"
                     class="layout-preview__address-line"

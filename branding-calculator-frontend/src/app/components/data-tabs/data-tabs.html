@@ -213,7 +213,7 @@
             <app-placeholder
                 label=""
                 placeholder="УЛ. ЛЕНИНА, ДОМ 1..."
-                [maxlength]="layoutName === 'Визитки' && [1, 2, 3].includes(templateId) ? 298 : undefined"
+                [maxlength]="layoutName === 'Визитки' ? (templateId === 4 ? 199 : 298) : undefined"
                 [value]="address"
                 (valueChange)="setAddress($event)"
                 [addressFormat]="true"

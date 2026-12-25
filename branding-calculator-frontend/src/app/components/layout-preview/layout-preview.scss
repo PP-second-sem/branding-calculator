@@ -63,6 +63,10 @@
         }
     }
 
+    &__address--wrap {
+        overflow-wrap: break-word;
+    }
+
     &__address-line {
         &--continuation {
             transform: translateX(var(--address-continuation-offset));
